@@ -98,7 +98,7 @@ def train(name, method, negatives, lr, seed, epochs, n_queries, cfg, max_steps=N
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
-    a.add_argument("--name", required=True); a.add_argument("--exp", required=True, choices=["E1", "E2", "E3", "E4"])
+    a.add_argument("--name", required=True); a.add_argument("--exp", required=True, choices=["E1", "E2", "E3", "E4", "E2f"])
     a.add_argument("--lr", type=float, required=True); a.add_argument("--seed", type=int, default=0)
     a.add_argument("--epochs", type=int, default=1); a.add_argument("--n-queries", type=int); a.add_argument("--max-steps", type=int)
     a = a.parse_args(); cfg = config(); e = cfg["experiments"][a.exp]

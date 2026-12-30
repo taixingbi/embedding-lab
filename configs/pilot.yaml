@@ -19,3 +19,4 @@ experiments:
   E2: {method: full, negatives: bm25}
   E3: {method: lora, negatives: random}
   E4: {method: lora, negatives: bm25}
+  E2f: {method: full, negatives: bm25_filtered}   # exploratory, DECISION_LOG item 17
