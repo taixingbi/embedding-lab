@@ -1,0 +1,18 @@
+{
+ "rows": 5500,
+ "train_queries_in_bge_collection": 5500,
+ "train_queries": 5500,
+ "dev_queries_in_bge_collection": 0,
+ "dev_queries": 500,
+ "test_queries_in_bge_collection": 0,
+ "test_queries": 648,
+ "train_relevant_docs": 14131,
+ "train_rel_as_pos": 14131,
+ "train_rel_as_neg": 11613,
+ "dev_relevant_docs": 1237,
+ "dev_rel_as_pos": 2,
+ "dev_rel_as_neg": 967,
+ "test_relevant_docs": 1706,
+ "test_rel_as_pos": 1,
+ "test_rel_as_neg": 1408
+}
