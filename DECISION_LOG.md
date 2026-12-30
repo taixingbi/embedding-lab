@@ -16,3 +16,12 @@
 12. **No test-set selection.** All four arms are reported on test. If one arm must be named, dev decides.
 13. **Optional diagnostic.** If BM25 negatives underperform random ones, a filtered-negative arm may be run to test the false-negative explanation. It would be exploratory.
 14. **Data and weights stay out of git.** The remote is public and FiQA's original licence is not stated.
+
+## 2026-12-30, after the 1,000-query stability runs, before full-data results and before any trained model was scored on test
+
+Seen so far on dev (nDCG@10): frozen dense 0.410 and hybrid 0.371; E1-1k 0.418 and 0.379; E2-1k 0.381 and 0.397.
+
+15. **Step cost.** Document batches are encoded in length-sorted chunks of 16. A test confirms the embeddings are unchanged. E1-1k ran before this change, and all full-data runs use it.
+16. **Added, exploratory: fusion-weight sensitivity.** Fixed RRF already loses to dense alone for the frozen model, so a hybrid gain could reflect the fusion setting. Weighted RRF, `w/(60+r_dense) + (1-w)/(60+r_bm25)`, w in {0, 0.1, …, 1}, with w chosen on dev per arm. The fixed-RRF result remains the primary one.
+17. **Added, exploratory: filtered negatives (E2f).** Same as E2, but the negative is the highest-ranked BM25 hit that `bge-reranker-v2-m3` scores below the positive. Triggered by item 13 if E2 dense < E1 dense on full-data dev. Uses E2's selected learning rate. It tests whether false negatives explain the difference.
+18. **Tooling failures.** The reranker audit first failed because the model was not cached and then because of an expired Hugging Face login. It was rerun from a local copy, and no result was affected.

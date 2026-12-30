@@ -1,0 +1,4 @@
+# Stage 1: stability check on 1,000 queries
+experiments/run_queue.sh "pilot1k/E1 E1 1e-5 0 --n-queries 1000" "pilot1k/E2 E2 1e-5 0 --n-queries 1000"
+# Stage 2: learning-rate grid, full training set, seed 0
+experiments/run_queue.sh "E1/lr1e-5_s0 E1 1e-5 0" "E2/lr1e-5_s0 E2 1e-5 0" "E1/lr3e-5_s0 E1 3e-5 0" "E2/lr3e-5_s0 E2 3e-5 0" "E3/lr2e-4_s0 E3 2e-4 0" "E4/lr2e-4_s0 E4 2e-4 0" "E3/lr1e-3_s0 E3 1e-3 0" "E4/lr1e-3_s0 E4 1e-3 0"

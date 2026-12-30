@@ -8,7 +8,7 @@ import numpy as np, psutil, torch
 import torch.nn.functional as F
 import transformers, peft
 from .data import *
-from .encoder import collate, device, embed, load
+from .encoder import collate, device, embed, embed_chunked, load
 
 
 def build(cfg, method, seed):
@@ -57,7 +57,7 @@ def train(name, method, negatives, lr, seed, epochs, n_queries, cfg, max_steps=N
             batch = [rows[i] for i in perm[b * B:(b + 1) * B]]
             qids, pids, nids = [r["qid"] for r in batch], [r["pos"] for r in batch], [r[negatives] for r in batch]
             q = embed(model, collate(tok, [cfg["query_prefix"] + queries[x] for x in qids], t["max_query_len"], dev))
-            d = embed(model, collate(tok, [corpus[x] for x in pids + nids], t["max_doc_len"], dev))
+            d = embed_chunked(tok, model, [corpus[x] for x in pids + nids], t["max_doc_len"])
             loss = loss_fn(q, d[:B], d[B:], qids, pids, nids, known, t["temperature"])
             loss.backward()
             gn = torch.nn.utils.clip_grad_norm_(params, t["grad_clip"])

@@ -1,0 +1,20 @@
+{
+ "judge": "BAAI/bge-reranker-v2-m3",
+ "n": 1000,
+ "seconds": 145.6,
+ "median_prob": {
+  "pos": 0.18691006307221208,
+  "random": 1.7366719305164412e-05,
+  "bm25": 0.08404256588144608
+ },
+ "neg_scored_at_least_positive": {
+  "random": 0.016,
+  "bm25": 0.433
+ },
+ "neg_prob_over_0.5": {
+  "pos": 0.356,
+  "random": 0.0,
+  "bm25": 0.222
+ },
+ "bm25_rank1_scored_at_least_positive": 0.5420560747663551
+}

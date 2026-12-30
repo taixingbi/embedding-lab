@@ -5,6 +5,7 @@ from transformers import AutoModelForSequenceClassification, AutoTokenizer
 from .data import *
 
 JUDGE = "BAAI/bge-reranker-v2-m3"
+CACHE = ROOT / "runs/hf"
 
 
 @torch.inference_mode()
@@ -23,8 +24,9 @@ if __name__ == "__main__":
     rows = [json.loads(x) for x in open(PROC / "train_triples.jsonl")]
     pick = np.random.default_rng(1).choice(len(rows), 1000, replace=False)
     rows = [rows[i] for i in pick]
-    tok = AutoTokenizer.from_pretrained(JUDGE)
-    model = AutoModelForSequenceClassification.from_pretrained(JUDGE, dtype=torch.float16).to("mps").eval()
+    local = next((CACHE / ("models--" + JUDGE.replace("/", "--")) / "snapshots").iterdir())
+    tok = AutoTokenizer.from_pretrained(local)
+    model = AutoModelForSequenceClassification.from_pretrained(local, dtype=torch.float16).to("mps").eval()
     t = time.time()
     s = {k: rerank(tok, model, [(q[r["qid"]], c[r[k]]) for r in rows]) for k in ("pos", "random", "bm25")}
     p = {k: 1 / (1 + np.exp(-v)) for k, v in s.items()}

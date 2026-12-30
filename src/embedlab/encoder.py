@@ -24,6 +24,14 @@ def collate(tok, texts, max_len, dev):
     return {k: v.to(dev) for k, v in b.items() if k in ("input_ids", "attention_mask", "token_type_ids")}
 
 
+def embed_chunked(tok, model, texts, max_len, chunk=16):
+    """Same embeddings as one padded batch, but length-sorted chunks waste far less compute on padding."""
+    idx = sorted(range(len(texts)), key=lambda i: len(texts[i]))
+    out = torch.cat([embed(model, collate(tok, [texts[i] for i in idx[s:s + chunk]], max_len, model.device))
+                     for s in range(0, len(idx), chunk)])
+    return out[torch.argsort(torch.tensor(idx)).to(out.device)]
+
+
 @torch.inference_mode()
 def encode(tok, model, texts, max_len, token_budget=16384):
     model.eval()

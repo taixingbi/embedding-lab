@@ -65,3 +65,13 @@ def test_encoder_matches_sentence_transformers():
     for dt in (torch.float32, torch.float16):
         got = encode(*load(name, dt), texts, 512)
         assert (got * ref).sum(1).min() > 0.9995
+
+
+def test_chunked_encoding_matches_single_batch():
+    import torch
+    from embedlab.encoder import collate, embed, embed_chunked, load
+    tok, model = load(config()["model"]); model.eval()
+    texts = [("stock option volatility " * n).strip() for n in (90, 3, 40, 7, 60, 1, 20)]
+    with torch.no_grad():
+        a = embed(model, collate(tok, texts, 256, model.device)); b = embed_chunked(tok, model, texts, 256, chunk=2)
+    assert (a - b).abs().max() < 1e-4
