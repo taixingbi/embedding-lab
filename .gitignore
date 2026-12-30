@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+# licensed / large artefacts: never commit
+datasets/raw/
+datasets/processed/
+checkpoints/
+runs/
+*.safetensors
+*.pt
+*.npy
+*.npz
+logs/

@@ -1,0 +1,183 @@
+{
+ "fiqa": {
+  "corpus": 57638,
+  "queries_file": 6648,
+  "empty_docs": 38,
+  "duplicate_doc_groups": 2,
+  "duplicate_docs_extra": 2,
+  "duplicate_queries_extra": 0,
+  "doc_words": {
+   "p5": 40.0,
+   "p25": 57.0,
+   "p50": 90.0,
+   "p75": 159.0,
+   "p95": 368.0,
+   "p99": 641.6299999999974,
+   "mean": 132.90447274367605,
+   "max": 2973
+  },
+  "query_words": {
+   "p5": 5.0,
+   "p25": 8.0,
+   "p50": 10.0,
+   "p75": 13.0,
+   "p95": 19.0,
+   "p99": 23.0,
+   "mean": 10.82205174488568,
+   "max": 31
+  },
+  "splits": {
+   "train": {
+    "queries": 5500,
+    "judgments": 14166,
+    "rel_per_query_mean": 2.5756363636363635,
+    "rel_per_query_max": 23,
+    "grades": {
+     "1": 14166
+    },
+    "missing_docs": 0
+   },
+   "dev": {
+    "queries": 500,
+    "judgments": 1238,
+    "rel_per_query_mean": 2.476,
+    "rel_per_query_max": 20,
+    "grades": {
+     "1": 1238
+    },
+    "missing_docs": 0
+   },
+   "test": {
+    "queries": 648,
+    "judgments": 1706,
+    "rel_per_query_mean": 2.632716049382716,
+    "rel_per_query_max": 15,
+    "grades": {
+     "1": 1706
+    },
+    "missing_docs": 0
+   }
+  },
+  "overlap": {
+   "train-dev": {
+    "query_ids": 0,
+    "query_texts": 0,
+    "relevant_docs": 0,
+    "relevant_doc_texts": 1
+   },
+   "train-test": {
+    "query_ids": 0,
+    "query_texts": 0,
+    "relevant_docs": 0,
+    "relevant_doc_texts": 0
+   },
+   "dev-test": {
+    "query_ids": 0,
+    "query_texts": 0,
+    "relevant_docs": 0,
+    "relevant_doc_texts": 0
+   }
+  }
+ },
+ "mining": {
+  "train_queries": 5500,
+  "dropped_duplicate_queries": 0,
+  "triples": 14131,
+  "bm25_rank": {
+   "p5": 1.0,
+   "p25": 1.0,
+   "p50": 2.0,
+   "p75": 4.0,
+   "p95": 9.0,
+   "p99": 16.0,
+   "mean": 3.2877361828603777,
+   "max": 37
+  },
+  "fallback_to_random": 0,
+  "sha256": "39b364a703ce29680adc0895d23d5015de656f850dce4fc8d50e28718cf01177",
+  "bm25_negs_relevant_to_other_split_query": 1649,
+  "random_negs_relevant_to_other_split_query": 721
+ },
+ "nfcorpus": {
+  "corpus": 3633,
+  "queries_file": 3237,
+  "empty_docs": 0,
+  "duplicate_doc_groups": 40,
+  "duplicate_docs_extra": 40,
+  "duplicate_queries_extra": 27,
+  "doc_words": {
+   "p5": 111.0,
+   "p25": 185.0,
+   "p50": 237.0,
+   "p75": 273.0,
+   "p95": 348.0,
+   "p99": 441.0,
+   "mean": 233.76520781723093,
+   "max": 1481
+  },
+  "query_words": {
+   "p5": 1.0,
+   "p25": 1.0,
+   "p50": 2.0,
+   "p75": 5.0,
+   "p95": 8.0,
+   "p99": 11.0,
+   "mean": 3.318813716404078,
+   "max": 18
+  },
+  "splits": {
+   "train": {
+    "queries": 2590,
+    "judgments": 110575,
+    "rel_per_query_mean": 42.69305019305019,
+    "rel_per_query_max": 1363,
+    "grades": {
+     "1": 110575
+    },
+    "missing_docs": 0
+   },
+   "dev": {
+    "queries": 324,
+    "judgments": 11385,
+    "rel_per_query_mean": 35.138888888888886,
+    "rel_per_query_max": 919,
+    "grades": {
+     "2": 521,
+     "1": 10864
+    },
+    "missing_docs": 0
+   },
+   "test": {
+    "queries": 323,
+    "judgments": 12334,
+    "rel_per_query_mean": 38.18575851393189,
+    "rel_per_query_max": 475,
+    "grades": {
+     "2": 576,
+     "1": 11758
+    },
+    "missing_docs": 0
+   }
+  },
+  "overlap": {
+   "train-dev": {
+    "query_ids": 0,
+    "query_texts": 4,
+    "relevant_docs": 3087,
+    "relevant_doc_texts": 3052
+   },
+   "train-test": {
+    "query_ids": 0,
+    "query_texts": 4,
+    "relevant_docs": 3115,
+    "relevant_doc_texts": 3082
+   },
+   "dev-test": {
+    "query_ids": 0,
+    "query_texts": 1,
+    "relevant_docs": 2909,
+    "relevant_doc_texts": 2878
+   }
+  }
+ }
+}

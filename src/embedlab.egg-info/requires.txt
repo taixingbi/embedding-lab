@@ -1,0 +1,12 @@
+torch
+transformers
+sentence-transformers
+peft
+bm25s
+PyStemmer
+pytrec_eval-terrier
+numpy
+scipy
+pyyaml
+psutil
+pytest

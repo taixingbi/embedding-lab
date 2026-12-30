@@ -1,0 +1,67 @@
+import json
+import numpy as np, pytest
+from embedlab.data import PROC, load_qrels, load_corpus, config
+from embedlab.ranking import METRICS, own_metrics, paired_bootstrap, rrf, trec_metrics
+
+
+def random_case(seed, ties):
+    r = np.random.default_rng(seed)
+    qrels, run = {}, {}
+    for q in range(40):
+        docs = [f"d{i}" for i in r.choice(500, 150, replace=False)]
+        s = r.integers(0, 20, 150) if ties else r.random(150)
+        run[f"q{q}"] = {d: float(x) for d, x in zip(docs, s)}
+        qrels[f"q{q}"] = {f"d{i}": int(r.integers(1, 3)) for i in r.choice(500, r.integers(1, 15), replace=False)}
+    run["q0"] = {}  # a query with no results must score 0, not be dropped
+    return qrels, run
+
+
+@pytest.mark.parametrize("ties", [False, True])
+def test_metrics_match_pytrec_eval(ties):
+    for seed in range(5):
+        qrels, run = random_case(seed, ties)
+        a, b = own_metrics(qrels, run), trec_metrics(qrels, run)
+        assert a.keys() == b.keys() == qrels.keys()
+        for q in qrels:
+            for m in METRICS:
+                assert a[q][m] == pytest.approx(b[q][m], abs=1e-6), (q, m)
+
+
+def test_rrf_hand_computed():
+    out = rrf([{"q": {"a": 2., "b": 1.}}, {"q": {"b": 9., "c": 3.}}], 60, 10)["q"]
+    assert out == pytest.approx({"a": 1 / 61, "b": 1 / 62 + 1 / 61, "c": 1 / 62})
+
+
+def test_bootstrap_sign():
+    x = np.zeros(200)
+    r = paired_bootstrap(x, x + 1)
+    assert r["lo"] == r["hi"] == 1
+
+
+def test_test_labels_locked():
+    with pytest.raises(PermissionError):
+        load_qrels("fiqa", "test")
+
+
+@pytest.mark.skipif(not (PROC / "train_triples.jsonl").exists(), reason="run embedlab.prepare first")
+def test_triples_are_clean():
+    rows = [json.loads(x) for x in open(PROC / "train_triples.jsonl")]
+    train, dev = load_qrels("fiqa", "train"), load_qrels("fiqa", "dev")
+    test = load_qrels("fiqa", "test", unlock_test=True)
+    corpus = load_corpus("fiqa")
+    for r in rows:
+        assert r["pos"] in train[r["qid"]] and r["qid"] not in dev and r["qid"] not in test
+        assert r["random"] not in train[r["qid"]] and r["bm25"] not in train[r["qid"]]
+        assert corpus[r["pos"]] and corpus[r["bm25"]] and corpus[r["random"]]
+
+
+def test_encoder_matches_sentence_transformers():
+    from sentence_transformers import SentenceTransformer
+    import torch
+    from embedlab.encoder import encode, load
+    name = config()["model"]
+    texts = ["short", "what is an index fund? " * 40, "Bonds pay interest. " * 200, "taxes on a gift"]
+    ref = SentenceTransformer(name, device="cpu").encode(texts, normalize_embeddings=True)
+    for dt in (torch.float32, torch.float16):
+        got = encode(*load(name, dt), texts, 512)
+        assert (got * ref).sum(1).min() > 0.9995
