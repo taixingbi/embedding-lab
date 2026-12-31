@@ -89,3 +89,23 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 
 46. **Exploratory length check** (`src/embedlab/p2_length.py`). BM25 negatives in FiQA are about twice as long as positives, and E3d does not match on length. The check splits labelled test pairs by length and by whether BM25 finds the document. It was added *after* seeing test scores, uses test labels, and changes no registered decision. It does change how E3d is interpreted.
 47. **NFCorpus E2m** has at most one seed. It is included in the tables if it finishes; the RQ2 rule then counts it, as registered ("where run").
+
+# Phase 3
+
+## 2026-12-31 08:30, registered before any Phase 3 training
+
+48. **Previous results verified.** All 17 tests pass, and the Phase 2 tables and decisions regenerate identically from saved per-run outputs. Reusable: all E1, E2 and E3 checkpoints, frozen embeddings, BM25 runs and reranker score caches.
+49. **Three competing hypotheses, which may coexist.**
+    - *H1, false negatives*: BM25 negatives include unlabelled relevant documents.
+    - *H2, semantic difficulty*: even irrelevant negatives can be too hard for this model, loss or recipe.
+    - *H3, length bias*: a length gap between positives and negatives teaches the model that length signals relevance.
+    Phase 2 used "H2" for lexical avoidance. From here on H2 means difficulty.
+50. **H3 came from FiQA test results.** FiQA develops the mechanism and cannot independently confirm H3. NFCorpus cannot either: its lengths are already balanced.
+51. **Design: negative source (random, BM25) × length (matched to the positive, matched to the original BM25 negative).** L1 random/positive, L2 random/BM25, L3 BM25/positive, L4 BM25/BM25.
+    Primary metric: dense nDCG@10, 95% paired query bootstrap, "clear" = interval excludes zero.
+    - *Length effect* = mean of (L2−L1) and (L4−L3). *Source effect* = mean of (L3−L1) and (L4−L2). *Interaction* = (L4−L3) − (L2−L1).
+    - **H3 predicts** a clearly negative length effect, with L2 clearly below L1: no lexical overlap is involved there.
+    - **H1 and H2 predict** a clearly negative source effect at matched length (L3 below L1). This design cannot tell H1 from H2.
+    - **Against H3**: no clear length effect while L3 stays clearly below L1.
+52. **Not yet fixed, and to be registered before training**: matching tolerance, search depth, treatment of rows without a match, learning rate, seeds and go/no-go thresholds.
+53. **No human annotation in this phase**, by instruction. It is deferred until a full manuscript draft exists.
