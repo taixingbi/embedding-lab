@@ -5,7 +5,7 @@ from .data import *
 
 P2 = yaml.safe_load((ROOT / "configs/p2.yaml").read_text())
 OUT = RESULTS / "p2"
-TRIPLES = {"fiqa": "train_triples.jsonl", "nfcorpus": "nfcorpus_triples.jsonl"}
+TRIPLES = {"fiqa": "train_triples.jsonl", "nfcorpus": "nfcorpus_triples.jsonl", "antique": "antique_triples.jsonl"}
 CELLS = [(m, d) for d in P2["datasets"] for m in P2["models"]]
 
 

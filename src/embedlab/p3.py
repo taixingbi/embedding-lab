@@ -1,4 +1,4 @@
-"""Phase 3 shared pieces: names, and one train-then-score-dev job. python -m embedlab.p3 MODEL ARM SEED"""
+"""Phase 3 shared pieces: names, and one train-then-score-dev job. python -m embedlab.p3 MODEL ARM SEED [DATASET]"""
 import json, sys
 import yaml
 from .data import *
@@ -16,7 +16,7 @@ def tag(model, ds, arm, seed=None):
 if __name__ == "__main__":
     from .evaluate import score
     from .train import train
-    m, arm, seed = sys.argv[1], sys.argv[2], int(sys.argv[3]); ds, cfg, t = P3["dataset"], model_cfg(m), tag(m, P3["dataset"], arm, seed)
+    m, arm, seed = sys.argv[1], sys.argv[2], int(sys.argv[3]); ds = sys.argv[4] if len(sys.argv) > 4 else P3["dataset"]; cfg, t = model_cfg(m), tag(m, ds, arm, seed)
     if not (CKPT / t / "model.safetensors").exists():
         train(t, "full", arm, float(P3["lr"]), seed, 1, None, cfg, dataset=ds, triples=triples(ds))
     r = score(t, CKPT / t, ds, "dev", cfg, save=False)[0]

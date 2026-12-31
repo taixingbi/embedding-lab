@@ -1,0 +1,9 @@
+{
+ "corpus": 403493,
+ "train_queries": 2226,
+ "dev_queries": 200,
+ "dropped_duplicate_or_unlabelled_queries": 0,
+ "rows": 18269,
+ "rows_without_bm25_hit": 0,
+ "seed": 41
+}

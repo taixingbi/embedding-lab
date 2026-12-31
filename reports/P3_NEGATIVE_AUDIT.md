@@ -74,3 +74,20 @@ export HF_HUB_OFFLINE=1
 .venv/bin/python -m embedlab.p3_audit fiqa        # and nfcorpus; under a minute each, needs the Phase 2 caches
 .venv/bin/python -m embedlab.p3_audit plot
 ```
+
+## Addendum: the length gap depends on one BM25 setting
+
+BM25's `b` parameter controls how strongly long documents are penalised. We inherited `b=0.4`, the usual Anserini value. Remining the same FiQA training rows at other values:
+
+| b | Median negative, tokens | Ratio to positive | Ratio, visible tokens | Longer than positive |
+|---|---|---|---|---|
+| 0.0 | 838 | 4.83 | 1.42 | 93% |
+| 0.2 | 466 | 2.65 | 1.36 | 83% |
+| **0.4 (ours)** | **334** | **1.87** | **1.25** | **73%** |
+| 0.6 | 251 | 1.42 | 1.12 | 63% |
+| 0.75 | 196 | 1.13 | 1.00 | 54% |
+| 0.9 | 154 | 0.89 | 1.00 | 46% |
+| 1.0 | 131 | 0.77 | 0.86 | 40% |
+
+**"BM25 negatives are longer" is a property of our setting, not of BM25.** At `b=0.75`, another common default, the gap almost disappears. No model has been trained on negatives mined at another `b`, so the effect on retrieval is unknown.
+Any Phase 1 or 2 conclusion about "BM25 negatives" applies to `b=0.4`. Data: `experiments/p3/bm25_b_sweep_fiqa.json` (`python -m embedlab.p3_bsweep`).

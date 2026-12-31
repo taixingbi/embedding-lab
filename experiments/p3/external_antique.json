@@ -1,0 +1,63 @@
+{
+ "dataset": "antique",
+ "corpus": 403493,
+ "train_queries": 2426,
+ "relevant_pairs": 19813,
+ "positive_tokens": {
+  "p10": 11.0,
+  "p25": 20.0,
+  "p50": 39.0,
+  "p75": 72.0,
+  "p90": 127.8,
+  "mean": 61.989
+ },
+ "bm25_tokens": {
+  "p10": 27.0,
+  "p25": 42.0,
+  "p50": 71.0,
+  "p75": 119.0,
+  "p90": 201.0,
+  "mean": 103.011
+ },
+ "random_tokens": {
+  "p10": 10.0,
+  "p25": 18.0,
+  "p50": 34.0,
+  "p75": 64.0,
+  "p90": 108.0,
+  "mean": 54.285
+ },
+ "ratio_full": {
+  "p10": 0.409,
+  "p25": 0.833,
+  "p50": 1.837,
+  "p75": 4.174,
+  "p90": 8.946,
+  "mean": 4.065
+ },
+ "ratio_seen": {
+  "p10": 0.419,
+  "p25": 0.84,
+  "p50": 1.824,
+  "p75": 4.026,
+  "p90": 8.235,
+  "mean": 3.586
+ },
+ "truncated": {
+  "positive": 0.027,
+  "bm25": 0.062
+ },
+ "smd_log_seen_vs_positive": {
+  "bm25": 0.717,
+  "random": -0.133
+ },
+ "matchable_rows_top50_20pct": 0.849,
+ "candidates_p50": 5.0,
+ "expected_contrast_on_matchable_rows": 0.505,
+ "seen_overlap_bm25_positive": 0.722,
+ "judgement_of_first10_bm25_negatives": {
+  "unjudged": 0.973,
+  "1": 0.001,
+  "2": 0.026
+ }
+}

@@ -27,3 +27,25 @@ def test_spearman_handles_ties():
 def test_run_names_are_unique():
     t = [tag(m, "fiqa", a, s) for m in P3["models"] for a in P3["arms"] for s in P3["seeds"]]
     assert len(set(t)) == 24
+
+
+def test_factorial_effects():
+    from embedlab.p3_eval import EFFECTS, effect
+    n = np.random.default_rng(0).normal(size=(3, 400)) * 1e-6
+    Y = {"L1": n + .5, "L2": n + .4, "L3": n + .3, "L4": n + .1}      # length: -.1 and -.2; source: -.2 and -.3
+    got = {e: round(effect(Y, w, n=200)["delta"], 3) for e, w in EFFECTS.items()}
+    assert got == {"L2-L1": -.1, "L4-L3": -.2, "L3-L1": -.2, "L4-L2": -.3, "length": -.15, "source": -.25, "interaction": -.1}
+
+
+def test_registered_h3_rule():
+    from embedlab.p3_eval import decide
+    iv = lambda d, h=.005: {"delta": d, "lo": d - h, "hi": d + h, "per_seed": [d] * 3}
+    E = lambda a, b: {"L2-L1": iv(a), "L4-L3": iv(b), "L3-L1": iv(-.05), "length": iv((a + b) / 2)}
+    both = lambda x, y: {"bge": x, "minilm": y}
+    yes, half, none = E(-.03, -.03), E(-.03, 0), E(0, 0)
+    assert decide(both(yes, yes), both(yes, yes), True)["H3"] == "GO"
+    assert decide(both(yes, yes), both(yes, none), True)["H3"] == "CONDITIONAL GO"     # dev must agree
+    assert decide(both(half, none), both(half, none), True)["H3"] == "CONDITIONAL GO"
+    assert decide(both(none, none), both(none, none), True)["H3"] == "NO-GO"
+    assert decide(both(yes, yes), both(yes, yes), False)["H3"] == "INCONCLUSIVE"
+    assert decide({"bge": none}, {"bge": none}, True)["H3"] == "INCONCLUSIVE"          # one model is not enough for NO-GO
