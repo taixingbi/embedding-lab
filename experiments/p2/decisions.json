@@ -1,0 +1,38 @@
+{
+ "strong_reversal": {
+  "bge/fiqa": true,
+  "minilm/fiqa": false,
+  "bge/nfcorpus": false,
+  "minilm/nfcorpus": false
+ },
+ "interaction": {
+  "bge/fiqa": true,
+  "minilm/fiqa": false,
+  "bge/nfcorpus": false,
+  "minilm/nfcorpus": false
+ },
+ "E2_dense_below_E1": {
+  "bge/fiqa": true,
+  "minilm/fiqa": true,
+  "bge/nfcorpus": true,
+  "minilm/nfcorpus": true
+ },
+ "E3_dense_above_E2": {
+  "bge/fiqa": true,
+  "minilm/fiqa": true,
+  "bge/nfcorpus": true,
+  "minilm/nfcorpus": true
+ },
+ "E3_dense_above_E2m": {
+  "minilm/fiqa": true
+ },
+ "E3_dense_above_E1": {
+  "bge/fiqa": false,
+  "minilm/fiqa": false,
+  "bge/nfcorpus": false,
+  "minilm/nfcorpus": false
+ },
+ "RQ1": "NO-GO",
+ "RQ2": "CONDITIONAL GO",
+ "RQ3": "GO"
+}

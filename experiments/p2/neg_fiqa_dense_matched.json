@@ -1,0 +1,12 @@
+{
+ "rows": 14131,
+ "differs_from_bm25": 14131,
+ "equals_random": 2072,
+ "no_accepted_candidate": 58,
+ "matched_to": "minilm",
+ "abs_sim_gap_p50_p95": [
+  0.0,
+  0.0295
+ ],
+ "mean_sim_gap": -0.0045
+}

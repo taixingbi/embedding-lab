@@ -1,0 +1,51 @@
+{
+ "runs": 44,
+ "training_hours": 6.02,
+ "by_cell": {
+  "bge/fiqa": {
+   "runs": 2,
+   "minutes_mean": 10.6,
+   "pairs_per_sec": 22.4,
+   "peak_mps_driver_gb": 15.26,
+   "peak_rss_gb": 0.8
+  },
+  "bge/nfcorpus": {
+   "runs": 13,
+   "minutes_mean": 12.5,
+   "pairs_per_sec": 18.9,
+   "peak_mps_driver_gb": 14.15,
+   "peak_rss_gb": 0.71
+  },
+  "minilm/fiqa": {
+   "runs": 16,
+   "minutes_mean": 5.8,
+   "pairs_per_sec": 41.2,
+   "peak_mps_driver_gb": 9.82,
+   "peak_rss_gb": 0.82
+  },
+  "minilm/nfcorpus": {
+   "runs": 13,
+   "minutes_mean": 6.5,
+   "pairs_per_sec": 36.0,
+   "peak_mps_driver_gb": 7.64,
+   "peak_rss_gb": 0.71
+  }
+ },
+ "monitor": {
+  "samples": 823,
+  "hours": 6.86,
+  "gpu_pct_mean": 98.7,
+  "gpu_pct_median": 99.0,
+  "share_gpu_over_90": 1.0,
+  "swap_mb_start_end_max": [
+   9167.81,
+   10198.88,
+   10206.88
+  ],
+  "pressure_level_counts": {
+   "1": 804,
+   "2": 19
+  },
+  "free_memory_pct_min": 22.0
+ }
+}

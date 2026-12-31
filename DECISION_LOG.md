@@ -80,3 +80,7 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 42. **Order and start limit changed again.** The reranker rejects about 73% of NFCorpus BM25 negatives that have a candidate, so filtering needs more scoring than planned. MiniLM/FiQA E2m runs first after all, which gives the CPU scorer 22 more minutes. New jobs may start until 05:45 instead of 05:25. The hard stop is unchanged.
 43. **NFCorpus filter outcome.** 7,604 of 14,131 rows (54%) had no accepted candidate in six tries and use the random negative. NFCorpus E3 is therefore closer to a mixture of random and BM25 negatives than FiQA E3 is. This was known before any NFCorpus E3 run or test score.
 44. **E3d before the NFCorpus E2m control.** Only about three short runs fit after E3. MiniLM/FiQA E3d is chosen because it is the only arm that separates lexical overlap from difficulty. The NFCorpus E2m runs come after it, if time allows. Jobs may start until about 05:50.
+
+## 2026-12-31 04:50, before any Phase 2 test score
+
+45. **Test is scored when the last E3 run ends, and again once E3d finishes.** The second scoring only adds the E3d rows. Learning rates, fusion weights and decision rules are already fixed, so the first look cannot influence a choice. Jobs may start until 06:00.
