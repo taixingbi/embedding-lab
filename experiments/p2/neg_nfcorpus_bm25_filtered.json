@@ -1,0 +1,6 @@
+{
+ "rows": 14131,
+ "differs_from_bm25": 9884,
+ "equals_random": 7606,
+ "no_accepted_candidate": 7604
+}

@@ -1,0 +1,158 @@
+{
+ "dataset": "fiqa",
+ "n": 1000,
+ "judge": "bge-reranker-v2-m3 (a model score, not ground truth)",
+ "judge_auc_labelled_positive_vs_random": 0.982179,
+ "fields": {
+  "pos": {
+   "reranker_prob_median": 0.18703398232475527,
+   "reranker_prob_over_0.5": 0.356,
+   "query_terms_in_doc": 0.46795032595113867,
+   "words_p25_p50_p75": [
+    80.0,
+    143.0,
+    239.0
+   ],
+   "frozen_bge": {
+    "similarity_p10_p50_p90": [
+     0.648,
+     0.737,
+     0.809
+    ]
+   },
+   "frozen_minilm": {
+    "similarity_p10_p50_p90": [
+     0.223,
+     0.425,
+     0.605
+    ]
+   }
+  },
+  "random": {
+   "reranker_prob_median": 1.7305826786032674e-05,
+   "reranker_prob_over_0.5": 0.0,
+   "query_terms_in_doc": 0.10393285510928699,
+   "words_p25_p50_p75": [
+    55.75,
+    90.0,
+    157.25
+   ],
+   "frozen_bge": {
+    "similarity_p10_p50_p90": [
+     0.44,
+     0.52,
+     0.616
+    ],
+    "scores_at_least_positive": 0.02
+   },
+   "frozen_minilm": {
+    "similarity_p10_p50_p90": [
+     -0.039,
+     0.103,
+     0.254
+    ],
+    "scores_at_least_positive": 0.051
+   },
+   "known_positive_contamination": 0.0,
+   "suspected_false_negative": 0.016,
+   "distinct_docs_in_all_rows": 12572,
+   "same_as_random_arm": 1.0
+  },
+  "bm25": {
+   "reranker_prob_median": 0.08404794568999117,
+   "reranker_prob_over_0.5": 0.222,
+   "query_terms_in_doc": 0.7363313846155565,
+   "words_p25_p50_p75": [
+    164.0,
+    263.5,
+    398.25
+   ],
+   "frozen_bge": {
+    "similarity_p10_p50_p90": [
+     0.599,
+     0.704,
+     0.783
+    ],
+    "scores_at_least_positive": 0.339
+   },
+   "frozen_minilm": {
+    "similarity_p10_p50_p90": [
+     0.231,
+     0.411,
+     0.58
+    ],
+    "scores_at_least_positive": 0.479
+   },
+   "known_positive_contamination": 0.0,
+   "suspected_false_negative": 0.433,
+   "distinct_docs_in_all_rows": 8565,
+   "same_as_random_arm": 0.0
+  },
+  "bm25_filtered": {
+   "reranker_prob_median": 0.00794188222169748,
+   "reranker_prob_over_0.5": 0.08,
+   "query_terms_in_doc": 0.6294650158535994,
+   "words_p25_p50_p75": [
+    140.0,
+    262.5,
+    415.0
+   ],
+   "frozen_bge": {
+    "similarity_p10_p50_p90": [
+     0.525,
+     0.664,
+     0.757
+    ],
+    "scores_at_least_positive": 0.127
+   },
+   "frozen_minilm": {
+    "similarity_p10_p50_p90": [
+     0.102,
+     0.348,
+     0.521
+    ],
+    "scores_at_least_positive": 0.286
+   },
+   "known_positive_contamination": 0.0,
+   "suspected_false_negative": 0.013,
+   "distinct_docs_in_all_rows": 8497,
+   "same_as_random_arm": 0.158
+  },
+  "bm25_rankmatched": {
+   "reranker_prob_median": 0.0342142618418458,
+   "reranker_prob_over_0.5": 0.177,
+   "query_terms_in_doc": 0.614918234680696,
+   "words_p25_p50_p75": [
+    129.75,
+    227.0,
+    366.0
+   ],
+   "frozen_bge": {
+    "similarity_p10_p50_p90": [
+     0.524,
+     0.687,
+     0.776
+    ],
+    "scores_at_least_positive": 0.27
+   },
+   "frozen_minilm": {
+    "similarity_p10_p50_p90": [
+     0.112,
+     0.38,
+     0.563
+    ],
+    "scores_at_least_positive": 0.404
+   },
+   "known_positive_contamination": 0.0,
+   "suspected_false_negative": 0.361,
+   "distinct_docs_in_all_rows": 9073,
+   "same_as_random_arm": 0.161
+  }
+ },
+ "first10_bm25_hits": {
+  "queries": 150,
+  "usable_mean": 10.0,
+  "accepted_mean": 6.306666666666667,
+  "queries_with_none_accepted": 18
+ }
+}
