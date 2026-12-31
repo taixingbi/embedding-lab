@@ -1,0 +1,63 @@
+minilm fiqa frozen
+minilm nfcorpus frozen
+bge nfcorpus frozen
+minilm fiqa E1 1e-5 0
+minilm fiqa E2 1e-5 0
+minilm fiqa E1 3e-6 0
+minilm fiqa E2 3e-6 0
+minilm fiqa E1 3e-5 0
+minilm fiqa E2 3e-5 0
+minilm nfcorpus E1 1e-5 0
+minilm nfcorpus E2 1e-5 0
+minilm nfcorpus E1 3e-6 0
+minilm nfcorpus E2 3e-6 0
+minilm nfcorpus E1 3e-5 0
+minilm nfcorpus E2 3e-5 0
+bge nfcorpus E1 1e-5 0
+bge nfcorpus E2 1e-5 0
+bge nfcorpus E1 3e-6 0
+bge nfcorpus E2 3e-6 0
+bge nfcorpus E1 3e-5 0
+bge nfcorpus E2 3e-5 0
+bge fiqa E1 3e-6 0
+bge fiqa E2 3e-6 0
+!select runs/p2/selected_jobs.txt
+minilm fiqa E1 3e-5 1
+minilm fiqa E1 3e-5 2
+minilm fiqa E2 1e-5 1
+minilm fiqa E2 1e-5 2
+minilm nfcorpus E1 3e-5 1
+minilm nfcorpus E1 3e-5 2
+minilm nfcorpus E2 3e-5 1
+minilm nfcorpus E2 3e-5 2
+bge nfcorpus E1 3e-5 1
+bge nfcorpus E1 3e-5 2
+bge nfcorpus E2 1e-5 1
+bge nfcorpus E2 1e-5 2
+!rankmatched fiqa
+minilm fiqa E3 1e-5 0
+minilm fiqa E3 1e-5 1
+minilm fiqa E3 1e-5 2
+minilm fiqa E2m 1e-5 0
+minilm fiqa E2m 1e-5 1
+minilm fiqa E2m 1e-5 2
+!filter nfcorpus
+!rankmatched nfcorpus
+minilm nfcorpus E3 3e-5 0
+minilm nfcorpus E3 3e-5 1
+minilm nfcorpus E3 3e-5 2
+bge nfcorpus E3 1e-5 0
+bge nfcorpus E3 1e-5 1
+bge nfcorpus E3 1e-5 2
+!audit fiqa
+!audit nfcorpus
+!densematched fiqa minilm
+minilm fiqa E3d 1e-5 0
+minilm fiqa E3d 1e-5 1
+minilm fiqa E3d 1e-5 2
+minilm nfcorpus E2m 3e-5 0
+minilm nfcorpus E2m 3e-5 1
+minilm nfcorpus E2m 3e-5 2
+bge fiqa E2 3e-6 1
+bge fiqa E2 3e-6 2
+END

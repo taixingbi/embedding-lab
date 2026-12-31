@@ -25,10 +25,10 @@ def curves(R, split, path):
         a.set_title(CELL[c], loc="left", fontsize=11, fontweight="medium"); a.set_xticks([0, .25, .5, .75, 1], ["BM25\nonly", "", "equal", "", "dense\nonly"])
     for a in ax[:, 0]:
         a.set_ylabel(f"nDCG@10, {split}")
-    h, l = ax.flat[0].get_legend_handles_labels()
+    h, l = ax.flat[2].get_legend_handles_labels()   # a panel that has every arm
     fig.legend(h, l, loc="upper left", bbox_to_anchor=(.065, .925), ncol=4, frameon=False, labelcolor=SOFT, handlelength=1.6)
     fig.suptitle("Ranking of training methods by fusion weight", x=.075, y=.985, ha="left", fontsize=13, fontweight="medium")
-    fig.text(.075, .012, "Dots mark the weight chosen on dev. Vertical axes differ between panels.", color=SOFT, fontsize=9)
+    fig.text(.075, .012, "Dots mark the weight chosen on dev. Vertical axes differ between panels. FiQA, BGE has no filtered run at its selected learning rate.", color=SOFT, fontsize=9)
     fig.tight_layout(rect=(.02, .03, 1, .9)); fig.savefig(path, dpi=170, facecolor="white"); plt.close(fig)
 
 

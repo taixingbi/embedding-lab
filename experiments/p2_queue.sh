@@ -8,7 +8,7 @@ while :; do
   if [ -z "$job" ]; then i=$((i-1)); sleep 5; continue; fi
   [ "$job" = END ] && break
   [ -n "$2" ] && [ "$(date +%s)" -gt "$2" ] && { echo "DEADLINE before: $job"; break; }
-  log="logs/p2/${job// /_}.log"
+  log="logs/p2/$(tr " /" "__" <<<"$job").log"   # slashes in a job must not become folders
   if grep -qs '^DEV' "$log"; then echo "skip $job"; continue; fi
   mod=embedlab.p2; args=$job
   [ "${job:0:1}" = "!" ] && { mod=embedlab.p2_negatives; args=${job:1}; }   # "!filter nfcorpus" prepares data
