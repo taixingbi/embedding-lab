@@ -71,3 +71,9 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 37. **Selected rates** (`experiments/p2/selection.json`): E1 3e-5 except BGE/FiQA (1e-5). E2 1e-5 except MiniLM/NFCorpus (3e-5) and BGE/FiQA (3e-6). No run was skipped by item 36.
 38. **BGE/FiQA.** E2's rate moved to 3e-6, so its pilot runs at 1e-5 no longer meet the selection rule. To save time, E3 is *not* retrained at 3e-6: E1, E2 and E3 all have three pilot seeds at a matched 1e-5, and the RQ2 comparison in this cell uses those. The RQ1 comparison is reported both at selected rates and at matched 1e-5. Extra seeds for E2 at 3e-6 run last.
 39. **Scheduling.** The NFCorpus reranker filter runs on CPU while the GPU trains. The filtering rule and text length are unchanged. MiniLM/FiQA E2m moves ahead of NFCorpus E3 because it needs no reranking. E3d runs only if time allows.
+
+## 2026-12-31 03:15, before any Phase 2 test score
+
+40. **Reordered again.** NFCorpus E3 now runs before MiniLM/FiQA E2m, reversing part of item 39, because E3 has the higher priority and not everything fits. The reranker filter and both negative audits run on CPU beside training.
+41. **Decision rules are code.** `src/embedlab/p2_report.py` applies item 33 to the results file. It was written and tested on dev before test was scored.
+    Two gaps in item 33 are closed here. RQ2 is NO-GO only if filtering clearly helps in no cell, and CONDITIONAL in every other case short of GO. "One of the two effects replicates" (RQ3) means it is clear in all four cells.

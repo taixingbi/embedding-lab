@@ -59,3 +59,18 @@ def test_mechanism_partitions_relevant_documents():
     m = dict(zip(MECH, mechanism(d, b, {"a1": 1, "a2": 1, "z1": 1, "missing": 1})))
     assert (m["rel_both@10"], m["rel_dense_only@10"], m["rel_bm25_only@10"], m["union_recall@10"]) == (.25, .25, .25, .75)
     assert m["recall@10|bm25_top50_found"] == .5 and m["recall@10|bm25_top50_missed"] == .5
+
+
+def test_registered_decision_rules():
+    from embedlab.p2_report import decide
+    pos, neg, nil = {"lo": .01, "hi": .03}, {"lo": -.03, "hi": -.01}, {"lo": -.01, "hi": .01}
+    S = ("dense", "equal_rrf", "tuned_rrf"); three = lambda a, b, c: dict(zip(S, (a, b, c)))
+    def build(rev, e3e1, ctrl=pos):
+        r = {}
+        for c in ("bge/fiqa", "minilm/fiqa", "bge/nfcorpus", "minilm/nfcorpus"):
+            C = {"E2-E1": three(neg, pos if c in rev else nil, neg), "E3-E2": three(pos, nil, nil), "E3-E1": three(e3e1, nil, nil), "E3-E2m": three(ctrl, nil, nil)}
+            r[c] = {"contrasts": C, "interaction_E2-E1": {"equal_minus_tuned": pos if c in rev else nil}}
+        return r, {"bge/fiqa@1e-5": r["bge/fiqa"]}
+    d = decide(*build({"bge/fiqa", "minilm/fiqa", "bge/nfcorpus"}, pos)); assert (d["RQ1"], d["RQ2"], d["RQ3"]) == ("GO", "GO", "GO")
+    d = decide(*build({"bge/fiqa", "minilm/fiqa"}, neg)); assert (d["RQ1"], d["RQ2"]) == ("NO-GO", "CONDITIONAL GO")   # no NFCorpus reversal; mitigation only
+    assert decide(*build(set(), pos, nil))["RQ2"] == "CONDITIONAL GO"   # rank-matched control explains it
