@@ -65,3 +65,9 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 ## 2026-12-30 23:08, deviation during calibration
 
 36. **Pruned grid.** Runs are slower than budgeted. If 3e-6 beats 1e-5 on dev for an arm, that arm's 3e-5 run is skipped. This assumes dev quality has a single peak in learning rate. Only MiniLM/FiQA at 1e-5 had been scored when this was decided.
+
+## 2026-12-31 02:05, after learning-rate selection on dev, before any Phase 2 test score
+
+37. **Selected rates** (`experiments/p2/selection.json`): E1 3e-5 except BGE/FiQA (1e-5). E2 1e-5 except MiniLM/NFCorpus (3e-5) and BGE/FiQA (3e-6). No run was skipped by item 36.
+38. **BGE/FiQA.** E2's rate moved to 3e-6, so its pilot runs at 1e-5 no longer meet the selection rule. To save time, E3 is *not* retrained at 3e-6: E1, E2 and E3 all have three pilot seeds at a matched 1e-5, and the RQ2 comparison in this cell uses those. The RQ1 comparison is reported both at selected rates and at matched 1e-5. Extra seeds for E2 at 3e-6 run last.
+39. **Scheduling.** The NFCorpus reranker filter runs on CPU while the GPU trains. The filtering rule and text length are unchanged. MiniLM/FiQA E2m moves ahead of NFCorpus E3 because it needs no reranking. E3d runs only if time allows.

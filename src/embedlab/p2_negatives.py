@@ -2,7 +2,7 @@
 
 Usage: python -m embedlab.p2_negatives filter nfcorpus | rankmatched DATASET | densematched DATASET MODEL | select JOBFILE
 """
-import json, sys
+import json, os, sys, time
 import numpy as np, torch
 from .data import *
 from .lexical import BM25
@@ -11,14 +11,29 @@ from .p2 import OUT, P2, TRIPLES, model_cfg, rows_of, tag
 DEPTH = 6  # candidates tried per row, as in the pilot
 
 
+CPU = os.environ.get("JUDGE_CPU") == "1"   # score on CPU while the GPU trains
+
+
+def hand_over(ds):
+    """A GPU job asks a CPU scorer for the same dataset to stop, waits for it, then continues from its cache."""
+    pid, stop = RUNS / "p2" / f"judge_{ds}.pid", RUNS / "p2" / f"judge_{ds}.stop"
+    if CPU:
+        stop.unlink(missing_ok=True); pid.parent.mkdir(parents=True, exist_ok=True); pid.write_text(str(os.getpid())); return
+    if pid.exists():
+        stop.touch()
+        while pid.exists():
+            time.sleep(2)
+
+
 class Judge:
     """bge-reranker-v2-m3 with an on-disk score cache. Scores are a model's opinion, not labels."""
     def __init__(self, ds):
         from transformers import AutoModelForSequenceClassification, AutoTokenizer
         from .audit_negatives import CACHE, JUDGE
+        hand_over(ds); self.ds = ds
         local = next((CACHE / ("models--" + JUDGE.replace("/", "--")) / "snapshots").iterdir())
         self.tok = AutoTokenizer.from_pretrained(local)
-        self.model = AutoModelForSequenceClassification.from_pretrained(local, dtype=torch.float16).to("mps").eval()
+        self.model = AutoModelForSequenceClassification.from_pretrained(local, dtype=torch.float32 if CPU else torch.float16).to("cpu" if CPU else "mps").eval()
         self.q, self.c, self.file = load_queries(ds), load_corpus(ds), RUNS / "p2" / f"judge_{ds}.json"
         self.cache = json.loads(self.file.read_text()) if self.file.exists() else {}
 
@@ -26,14 +41,18 @@ class Judge:
         from .audit_negatives import rerank
         key = lambda p: f"{p[0]}|{p[1]}"
         todo = [p for p in sorted(set(pairs)) if key(p) not in self.cache]
-        for i in range(0, len(todo), 2048):
-            part = todo[i:i + 2048]
+        size = 256 if CPU else 2048
+        for i in range(0, len(todo), size):
+            part = todo[i:i + size]
             s = rerank(self.tok, self.model, [(self.q[a], self.c[b]) for a, b in part])
             self.cache.update({key(p): round(float(x), 4) for p, x in zip(part, s)})
             print("scored", i + len(part), "of", len(todo), flush=True)
-            torch.mps.empty_cache()
-        if todo:
-            self.file.parent.mkdir(parents=True, exist_ok=True); self.file.write_text(json.dumps(self.cache))
+            self.file.parent.mkdir(parents=True, exist_ok=True)
+            tmp = self.file.with_suffix(".tmp"); tmp.write_text(json.dumps(self.cache)); tmp.replace(self.file)
+            if CPU and (RUNS / "p2" / f"judge_{self.ds}.stop").exists():
+                (RUNS / "p2" / f"judge_{self.ds}.pid").unlink(); print("handed over"); raise SystemExit
+            if not CPU:
+                torch.mps.empty_cache()
         return np.array([self.cache[key(p)] for p in pairs])
 
 
@@ -67,9 +86,13 @@ def shuffled_shifts(rows, cand, seed=29):
 
 
 def save(ds, rows, field, neg, stats):
-    with open(PROC / TRIPLES[ds], "w") as f:
+    tmp = PROC / (TRIPLES[ds] + ".tmp")
+    with open(tmp, "w") as f:
         for r, n in zip(rows, neg):
             f.write(json.dumps(r | {field: n}) + "\n")
+    tmp.replace(PROC / TRIPLES[ds])
+    if CPU:
+        (RUNS / "p2" / f"judge_{ds}.pid").unlink(missing_ok=True)
     OUT.mkdir(parents=True, exist_ok=True)
     stats = {"rows": len(rows), "differs_from_bm25": sum(r["bm25"] != n for r, n in zip(rows, neg)),
              "equals_random": sum(r["random"] == n for r, n in zip(rows, neg))} | stats
