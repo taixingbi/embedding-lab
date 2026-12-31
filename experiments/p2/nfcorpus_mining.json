@@ -1,0 +1,10 @@
+{
+ "train_queries": 2563,
+ "dropped_text_in_dev_or_test": 8,
+ "pairs_before_subsample": 15253,
+ "pairs": 14131,
+ "no_bm25_negative_random_used": 1029,
+ "median_bm25_rank": 5.0,
+ "distinct_bm25_pairs": 13270,
+ "sha256": "35c1dcc8c286f7ba17495187515bbdb4ce31d1edf260155c6d1e3e13a65a5c78"
+}

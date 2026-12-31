@@ -1,4 +1,4 @@
-"""BGE encoder: CLS pooling + L2 normalisation, on MPS."""
+"""Encoder with CLS (BGE) or mean pooling + L2 normalisation, on MPS."""
 import numpy as np, torch
 import torch.nn.functional as F
 from transformers import AutoModel, AutoTokenizer
@@ -8,14 +8,19 @@ def device():
     return "mps" if torch.backends.mps.is_available() else "cpu"
 
 
-def load(path, dtype=torch.float32):
+def load(path, dtype=torch.float32, pooling="cls"):
     tok = AutoTokenizer.from_pretrained(path)
     model = AutoModel.from_pretrained(path, add_pooling_layer=False, dtype=dtype).to(device())
+    model.pooling = pooling
     return tok, model
 
 
 def embed(model, batch):
-    return F.normalize(model(**batch).last_hidden_state[:, 0], dim=-1)
+    h = model(**batch).last_hidden_state
+    if getattr(model, "pooling", "cls") == "mean":
+        m = batch["attention_mask"].unsqueeze(-1).to(h.dtype)
+        return F.normalize((h * m).sum(1) / m.sum(1), dim=-1)
+    return F.normalize(h[:, 0], dim=-1)
 
 
 def collate(tok, texts, max_len, dev):

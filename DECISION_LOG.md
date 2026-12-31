@@ -37,3 +37,27 @@ Seen so far on dev (nDCG@10): frozen dense 0.410 and hybrid 0.371; E1-1k 0.418 a
 22. **Post-hoc analysis.** `regressions.py` was written after seeing test results. It is descriptive and changed no model or setting.
 23. **Exposure probe judged inconclusive.** A model known to have trained on the split shows almost the same train/dev gap as the frozen one.
 24. **Research decision: CONDITIONAL GO.** The BM25-negative hybrid gain under fixed RRF reverses when fusion weights are tuned, so it is not reported as an improvement.
+
+# Phase 2
+
+## 2026-12-30 22:50, registered before any Phase 2 training result
+
+Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The pilot's E3/E4 were LoRA arms and are not used here.
+
+25. **Second model: `sentence-transformers/msmarco-MiniLM-L6-cos-v5`** (22.7M parameters, mean pooling, no prefix). Its card names MS MARCO as its only fine-tuning data, on top of a MiniLM language model. No disclosed FiQA or NFCorpus training. This is documentation, not proof: MS MARCO and pretraining text are web-derived. Rejected: E5-small-v2 (card defers to the paper's web-mined pairs; v2 changes undocumented), all-MiniLM-L6-v2 (trained on Stack Exchange and Reddit, FiQA's likely sources), Arctic-embed-s (proprietary data), Contriever (110M, too slow for the matrix).
+26. **BGE and NFCorpus.** BGE's published collection lists FiQA but has no NFCorpus subset.
+27. **NFCorpus training pairs.** Own train split. 8 queries dropped because their text appears in dev/test. At most 7 random positives per query, subsampled to 14,131 pairs so that all cells take 441 steps. 1,029 rows have no usable BM25 hit and use the random negative in every arm.
+28. **Training settings** are the pilot's, unchanged, so 9 pilot runs are reused (E1, E2, E2f at 1e-5, three seeds) if 1e-5 is still selected.
+29. **Learning rate.** {3e-6, 1e-5, 3e-5} for E1 and E2 in every cell, seed 0, highest dev dense nDCG@10. E3 and controls take E2's rate. A comparison at matched rates is reported as a sensitivity check.
+30. **Fusion.** Formula, grid and rule are in `configs/p2.yaml`. Co-primary systems: dense, equal weights (w=0.5), dev-tuned w.
+31. **Inference.** Per-query scores averaged over seeds, 10,000 query resamples. A second interval also resamples seeds. Cells are reported separately: two models on the same test queries are not independent.
+32. **Controls for RQ2.**
+    - *E2m*: same shifts down the BM25 list and same number of random fallbacks as E3, assigned blindly. If E3 beats E2m, filtering helps beyond giving easier or more random negatives.
+    - *E3d*: reranker-accepted negatives from outside BM25's top 1000, matched to E3 on frozen-encoder similarity. If E3 is worse than E3d and demotes BM25-retrieved relevant documents more, that supports lexical avoidance (H2).
+33. **Decision rules, per cell, on test nDCG@10.** "Clear" means the 95% query interval excludes zero.
+    - *Strong reversal*: E2−E1 clearly positive at w=0.5 and clearly negative at tuned w. *Interaction*: (E2−E1 at w=0.5) − (E2−E1 tuned) clearly positive.
+    - **RQ1** GO: strong reversal in at least two new cells, one of them NFCorpus. CONDITIONAL: interaction in all cells but fewer reversals. Otherwise NO-GO.
+    - **RQ2** GO: E3−E2 dense clearly positive in at least three cells covering both datasets, *and* E3−E2m clearly positive where run. If E3 never clearly beats E1, the result is mitigation only, so at most CONDITIONAL.
+    - **RQ3** GO: E2−E1 dense clearly negative and E3−E2 dense clearly positive in both datasets with both models. CONDITIONAL if only one dataset or one of the two effects replicates.
+34. **Order of work.** E1/E2 everywhere, then E3, then controls. No new job starts after 05:25; hard stop 06:44.
+35. **Literature found before training** already shows that fusion settings can reorder retrievers and that filtered negatives can still trail random ones. RQ1 is therefore narrowed to negative type as the cause, and RQ2 to separating H1 from H2.

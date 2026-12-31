@@ -14,7 +14,7 @@ def embed_all(path, name, out, cfg):
         z = np.load(out)
         return z["q"].astype(np.float32), z["d"].astype(np.float32)
     c, q = load_corpus(name), load_queries(name)
-    tok, model = load(path, torch.float16)
+    tok, model = load(path, torch.float16, cfg.get("pooling", "cls"))
     t = time.time()
     d = encode(tok, model, list(c.values()), cfg["eval_max_len"])
     qe = encode(tok, model, [cfg["query_prefix"] + x for x in q.values()], cfg["eval_max_len"])

@@ -13,7 +13,7 @@ from .encoder import collate, device, embed, embed_chunked, load
 
 def build(cfg, method, seed):
     torch.manual_seed(seed)
-    tok, model = load(cfg["model"])
+    tok, model = load(cfg["model"], pooling=cfg.get("pooling", "cls"))
     if method == "lora":
         l = cfg["train"]["lora"]
         model = peft.get_peft_model(model, peft.LoraConfig(r=l["r"], lora_alpha=l["alpha"], target_modules=l["targets"], lora_dropout=0.0))
@@ -29,11 +29,11 @@ def loss_fn(q, p, n, qids, pids, nids, known, tau):
     return F.cross_entropy(sim, torch.arange(len(qids), device=sim.device))
 
 
-def train(name, method, negatives, lr, seed, epochs, n_queries, cfg, max_steps=None):
+def train(name, method, negatives, lr, seed, epochs, n_queries, cfg, max_steps=None, dataset="fiqa", triples="train_triples.jsonl"):
     t, dev = cfg["train"], device()
     assert dev == "mps", "MPS is required for the pilot"
-    corpus, queries, known = load_corpus("fiqa"), load_queries("fiqa"), load_qrels("fiqa", "train")
-    rows = [json.loads(x) for x in open(PROC / "train_triples.jsonl")]
+    corpus, queries, known = load_corpus(dataset), load_queries(dataset), load_qrels(dataset, "train")
+    rows = [json.loads(x) for x in open(PROC / triples)]
     if n_queries:
         ids = sorted({r["qid"] for r in rows}, key=int)
         keep = set(np.random.default_rng(0).choice(ids, n_queries, replace=False))  # same subset for all arms
@@ -83,7 +83,7 @@ def train(name, method, negatives, lr, seed, epochs, n_queries, cfg, max_steps=N
         merged, size = model, None
     merged.save_pretrained(out); tok.save_pretrained(out)
     size = size or (out / "model.safetensors").stat().st_size
-    rec = {"name": name, "method": method, "negatives": negatives, "lr": lr, "seed": seed, "epochs": epochs, "steps": step,
+    rec = {"name": name, "dataset": dataset, "model": str(cfg["model"]).split("/models--")[-1], "method": method, "negatives": negatives, "lr": lr, "seed": seed, "epochs": epochs, "steps": step,
            "train_queries": len({r["qid"] for r in rows}), "pairs": len(rows), "batch_size": B,
            "trainable_params": sum(p.numel() for p in params), "total_params": sum(p.numel() for p in merged.parameters()),
            "seconds": round(dur, 1), "pairs_per_sec": round(step * B / dur, 2), "peak_mps_driver_gb": round(peak / 1e9, 2),
