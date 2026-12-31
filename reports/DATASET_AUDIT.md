@@ -37,7 +37,11 @@ We compared it with BEIR directly (`experiments/bge_collection_overlap.json`):
 | test | 0 of 648 |
 
 The collection was published after `bge-small-en-v1.5`, and the model card does not list training datasets, so this does not prove that this
-checkpoint was trained on it. EXPOSURE_PLACEHOLDER
+checkpoint was trained on it. It is a reason to treat the frozen model as
+possibly already adapted to FiQA, rather than as a zero-shot baseline.
+
+We looked for behavioural evidence by comparing dense nDCG@10 on train and dev queries (`experiments/exposure.json`): frozen 0.413 and 0.410, E1 0.430 and 0.424.
+**The probe is inconclusive.** E1 certainly trained on the train split and its gap is only 0.006, so a gap of 0.003 cannot rule exposure in or out.
 
 ## Training examples
 
@@ -47,4 +51,14 @@ are excluded as negatives. Rows with an empty positive are dropped (35 judgments
 Negatives that are relevant to some dev or test query: 1,649 BM25 (11.7%) and 721 random (5.1%). They were kept, because removing them
 would require evaluation labels.
 
-FN_PLACEHOLDER
+## False negatives among hard negatives
+
+`bge-reranker-v2-m3` scored 1,000 sampled rows (`experiments/false_negative_audit.json`):
+
+| Negative type | Scored at least as high as the labelled positive |
+|---|---|
+| Random | 1.6% |
+| BM25 | 43.3% |
+| BM25, rank 1 only | 54.2% |
+
+This suggests many BM25 negatives are unlabelled relevant answers. The scores come from a model, not from human judgment; see `FAILURE_ANALYSIS.md`.

@@ -1,6 +1,32 @@
 # Next phase
 
-NEXT_PLACEHOLDER
+## Recommended next experiment
+
+**Question:** does the choice of negatives reverse in value with the fusion weight, and does that hold beyond FiQA and BGE?
+
+A 2 × 2 × 2 design with three seeds:
+
+| Factor | Levels |
+|---|---|
+| Domain | FiQA; NFCorpus, trained on its own training split (method generalisation) |
+| Base model | BGE-small; a small encoder whose documented training data excludes both datasets |
+| Negatives | random; BM25 |
+
+- **Co-primary outcomes, fixed in advance:** dense alone, equal-weight RRF, and dev-tuned weighted RRF.
+- **Add one strong baseline:** listwise distillation from a cross-encoder. Tamber et al. (2025) report 40.6 → 44.8 with it on FiQA for a BGE model, well above our gain.
+- **Extend the learning-rate grid downwards** (full: 3e-6; LoRA: 5e-5), since every arm chose the lower edge.
+- **Separate the test-document confound:** mine from a corpus with a random subset of documents withheld, chosen without labels, and compare affected and unaffected queries.
+
+**Cost:** a FiQA run took 13–16 minutes here, including dev scoring. The 24 core runs would take about 6 hours at that rate, before tuning and the distillation baseline.
+NFCorpus has about 110,000 training pairs, so its runs must be capped at the same number of steps.
+
+## Conditions for continuing
+
+1. The sign of (BM25 − random) differs between equal-weight and tuned fusion in both domains, with confidence intervals excluding zero.
+2. It also holds for the base model without known exposure.
+3. A systematic literature search finds no prior report of it.
+
+If condition 1 fails on NFCorpus, stop this line: the effect would be specific to FiQA. Do not start legal work before condition 1 is met.
 
 ## Benchmark suitability for later phases
 

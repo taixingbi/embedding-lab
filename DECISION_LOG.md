@@ -25,3 +25,15 @@ Seen so far on dev (nDCG@10): frozen dense 0.410 and hybrid 0.371; E1-1k 0.418 a
 16. **Added, exploratory: fusion-weight sensitivity.** Fixed RRF already loses to dense alone for the frozen model, so a hybrid gain could reflect the fusion setting. Weighted RRF, `w/(60+r_dense) + (1-w)/(60+r_bm25)`, w in {0, 0.1, …, 1}, with w chosen on dev per arm. The fixed-RRF result remains the primary one.
 17. **Added, exploratory: filtered negatives (E2f).** Same as E2, but the negative is the highest-ranked BM25 hit that `bge-reranker-v2-m3` scores below the positive. Triggered by item 13 if E2 dense < E1 dense on full-data dev. Uses E2's selected learning rate. It tests whether false negatives explain the difference.
 18. **Tooling failures.** The reranker audit first failed because the model was not cached and then because of an expired Hugging Face login. It was rerun from a local copy, and no result was affected.
+
+## 2026-12-30, after all training, before the final test evaluation
+
+19. **Learning rates.** The dev rule chose the lower grid value for every arm (full 1e-5, LoRA 2e-4). The optimum may lie below the grid. The grid was not extended.
+20. **E2f composition.** The filter replaced 6,280 of 14,131 negatives: 4,110 with another BM25 hit and 2,170 (15%) with a random document because no acceptable hit was found within six candidates. The random share is a confound.
+21. **Final evaluation.** All five arms, three seeds each, are scored on FiQA test and NFCorpus test in one pass. E2f contrasts were added to the analysis before the run.
+
+## 2026-12-30, after the final test evaluation
+
+22. **Post-hoc analysis.** `regressions.py` was written after seeing test results. It is descriptive and changed no model or setting.
+23. **Exposure probe judged inconclusive.** A model known to have trained on the split shows almost the same train/dev gap as the frozen one.
+24. **Research decision: CONDITIONAL GO.** The BM25-negative hybrid gain under fixed RRF reverses when fusion weights are tuned, so it is not reported as an improvement.

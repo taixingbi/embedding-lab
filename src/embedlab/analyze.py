@@ -87,7 +87,7 @@ def main(arms):
         for m in ("dense", "hybrid"):
             for a in arms:
                 C[f"{a}-frozen {m}"] = (("frozen", m), (a, m))
-            for x, y in (("E1", "E2"), ("E3", "E4"), ("E3", "E1"), ("E4", "E2")):
+            for x, y in (("E1", "E2"), ("E3", "E4"), ("E3", "E1"), ("E4", "E2"), ("E2", "E2f"), ("E1", "E2f")):
                 if x in arms and y in arms:
                     C[f"{y}-{x} {m}"] = ((x, m), (y, m))
         for a in arms:

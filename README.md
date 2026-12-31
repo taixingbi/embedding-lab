@@ -34,6 +34,10 @@ experiments/run_queue.sh "E1/lr1e-5_s0 E1 1e-5 0"
 .venv/bin/python -m embedlab.analyze            # final test analysis; reads experiments/selection.json
 ```
 
+If a cached Hugging Face login has expired, model loading can fail even for public models. Once the models are cached, set `HF_HUB_OFFLINE=1`.
+
+Exploratory analyses: `embedlab.filter_negatives`, `embedlab.fusion_sensitivity`, `embedlab.mechanism`, `embedlab.exposure`, `embedlab.regressions`.
+
 The exact training queue is in `experiments/queue_commands.txt`.
 
 ## Layout
