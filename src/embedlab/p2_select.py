@@ -17,7 +17,7 @@ def select():
     lr, grid = {}, {}
     for m, d in CELLS:
         for a in ("E1", "E2"):
-            g = {l: {k: dev(m, d, a, l)[k]["ndcg@10"] for k in ("dense", "hybrid")} for l in P2["lr_grid"]}
+            g = {l: {k: dev(m, d, a, l)[k]["ndcg@10"] for k in ("dense", "hybrid")} for l in P2["lr_grid"] if dev_file(tag(m, d, a, l, 0)).exists()}
             grid[f"{m}/{d}/{a}"] = g; lr[f"{m}/{d}/{a}"] = choose({l: v["dense"] for l, v in g.items()})
         for a in ("E3", "E2m", "E3d"):
             lr[f"{m}/{d}/{a}"] = lr[f"{m}/{d}/E2"]

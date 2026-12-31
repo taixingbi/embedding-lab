@@ -61,3 +61,7 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
     - **RQ3** GO: E2−E1 dense clearly negative and E3−E2 dense clearly positive in both datasets with both models. CONDITIONAL if only one dataset or one of the two effects replicates.
 34. **Order of work.** E1/E2 everywhere, then E3, then controls. No new job starts after 05:25; hard stop 06:44.
 35. **Literature found before training** already shows that fusion settings can reorder retrievers and that filtered negatives can still trail random ones. RQ1 is therefore narrowed to negative type as the cause, and RQ2 to separating H1 from H2.
+
+## 2026-12-30 23:08, deviation during calibration
+
+36. **Pruned grid.** Runs are slower than budgeted. If 3e-6 beats 1e-5 on dev for an arm, that arm's 3e-5 run is skipped. This assumes dev quality has a single peak in learning rate. Only MiniLM/FiQA at 1e-5 had been scored when this was decided.

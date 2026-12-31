@@ -39,6 +39,11 @@ def dev_file(t):
     return p if p.exists() or t.startswith("p2/") else RESULTS / "dev" / f"{t.replace('/', '_')}.json"
 
 
+def pruned(low, mid):
+    """Skip the top rate when the lowest already beats the middle one on dev (assumes one peak; DECISION_LOG item 36)."""
+    return low > mid
+
+
 def score_dev(model, ds, t):
     from .evaluate import score
     r = score(t, path_of(model, t), ds, "dev", model_cfg(model))[0]
@@ -52,6 +57,10 @@ if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("model"); a.add_argument("dataset"); a.add_argument("arm"); a.add_argument("lr", nargs="?"); a.add_argument("seed", nargs="?", type=int)
     a = a.parse_args(); t = tag(a.model, a.dataset, a.arm, a.lr, a.seed)
+    if a.seed == 0 and a.lr == P2["lr_grid"][2] and a.arm in ("E1", "E2"):
+        from .p2_select import dev
+        if pruned(*(dev(a.model, a.dataset, a.arm, l)["dense"]["ndcg@10"] for l in P2["lr_grid"][:2])):
+            print("DEV", a.dataset, t, "skipped: lowest rate already beats the middle one"); raise SystemExit
     if a.arm != "frozen" and not (CKPT / t / "model.safetensors").exists():
         from .train import train
         train(t, "full", P2["arms"][a.arm], float(a.lr), a.seed, 1, None, model_cfg(a.model), dataset=a.dataset, triples=TRIPLES[a.dataset])
