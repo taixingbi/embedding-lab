@@ -1,5 +1,7 @@
 # Pilot results: finance embedding adaptation
 
+> **Later correction (Phase 2):** the "lexical avoidance" reading below is confounded with document length and should not be relied on. See [P2_MECHANISM_ANALYSIS.md](P2_MECHANISM_ANALYSIS.md). The numbers are unchanged.
+
 2026-12-30. FiQA, `BAAI/bge-small-en-v1.5`, Mac mini M4 32 GB. **Decision: CONDITIONAL GO.**
 
 ## Conclusion

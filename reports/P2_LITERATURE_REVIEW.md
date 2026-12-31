@@ -72,3 +72,13 @@ same trace. Stronger evidence is a gap between lexical and non-lexical negatives
 2. With negatives a reranker accepts, matched on difficulty and count, BM25 origin still lowers dense quality and specifically demotes relevant documents that BM25 finds.
 
 Neither may be called novel without a systematic search.
+
+## Added 2026-12-31, after the results: document length
+
+The results point to length bias, which the review above did not cover. Two quick searches found:
+
+- Dense retrievers tend to prefer short documents: [Fayyaz et al., 2025](https://arxiv.org/abs/2503.05037).
+- Similarity function and training length range affect length preference: [GTR](https://arxiv.org/abs/2112.07899), citing BEIR; [Length is a Curse and a Blessing](https://arxiv.org/abs/2310.16193).
+- No study was found that attributes damage from BM25 negatives to a length gap between negatives and positives.
+
+Only search summaries were read. **A proper search on this point is required before any claim.**

@@ -84,3 +84,8 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 ## 2026-12-31 04:50, before any Phase 2 test score
 
 45. **Test is scored when the last E3 run ends, and again once E3d finishes.** The second scoring only adds the E3d rows. Learning rates, fusion weights and decision rules are already fixed, so the first look cannot influence a choice. Jobs may start until 06:00.
+
+## 2026-12-31 06:05, after test was scored
+
+46. **Exploratory length check** (`src/embedlab/p2_length.py`). BM25 negatives in FiQA are about twice as long as positives, and E3d does not match on length. The check splits labelled test pairs by length and by whether BM25 finds the document. It was added *after* seeing test scores, uses test labels, and changes no registered decision. It does change how E3d is interpreted.
+47. **NFCorpus E2m** has at most one seed. It is included in the tables if it finishes; the RQ2 rule then counts it, as registered ("where run").

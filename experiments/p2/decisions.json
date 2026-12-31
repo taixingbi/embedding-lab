@@ -24,7 +24,8 @@
   "minilm/nfcorpus": true
  },
  "E3_dense_above_E2m": {
-  "minilm/fiqa": true
+  "minilm/fiqa": true,
+  "minilm/nfcorpus": false
  },
  "E3_dense_above_E1": {
   "bge/fiqa": false,

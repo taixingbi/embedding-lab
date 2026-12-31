@@ -1,0 +1,36 @@
+{
+ "bm25_filtered": {
+  "query_terms_in_doc": 0.629,
+  "words_median": 262.5,
+  "bge": {
+   "sim_median": 0.664,
+   "at_or_above_positive": 0.127
+  },
+  "minilm": {
+   "sim_median": 0.348,
+   "at_or_above_positive": 0.286
+  },
+  "suspected": 0.013,
+  "judged": 1000,
+  "prob_median": 0.00794188222169748,
+  "prob_over_0.5": 0.08,
+  "same_as_random": 0.158
+ },
+ "dense_matched": {
+  "query_terms_in_doc": 0.165,
+  "words_median": 101.0,
+  "bge": {
+   "sim_median": 0.606,
+   "at_or_above_positive": 0.042
+  },
+  "minilm": {
+   "sim_median": 0.348,
+   "at_or_above_positive": 0.271
+  },
+  "suspected": 0.001,
+  "judged": 1000,
+  "prob_median": 0.0001081807404639345,
+  "prob_over_0.5": 0.003,
+  "same_as_random": 0.146
+ }
+}

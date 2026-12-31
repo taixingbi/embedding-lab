@@ -1,9 +1,20 @@
 # embedding-lab
 
-Training and evaluating domain-specific embedding models for retrieval. Phase 1 is finance (BEIR FiQA) with
-`BAAI/bge-small-en-v1.5` on Apple MPS.
+Training and evaluating domain-specific embedding models for retrieval, on Apple MPS. The current question is how the choice of
+negatives (random, BM25, filtered BM25) affects dense and hybrid retrieval.
 
-- Results: [reports/PILOT_RESULTS.md](reports/PILOT_RESULTS.md)
+**Findings so far** (FiQA and NFCorpus; BGE-small and MiniLM; three seeds in most arms):
+
+- BM25 hard negatives lower dense nDCG@10 against random negatives in all four dataset and model combinations.
+- Filtering them with a reranker recovers part of the loss and never clearly beats random negatives.
+- BM25 negatives win under equal-weight fusion only for BGE on FiQA. That reversal did not replicate.
+- On FiQA the damage falls mostly on long relevant documents, and BM25 negatives are unusually long there. This is a post hoc finding, still to be tested.
+
+**Reports**
+
+- Phase 2: [results](reports/P2_RESULTS.md), [fusion](reports/P2_FUSION_SENSITIVITY.md), [mechanism](reports/P2_MECHANISM_ANALYSIS.md),
+  [negative audit](reports/P2_NEGATIVE_AUDIT.md), [literature](reports/P2_LITERATURE_REVIEW.md), [next steps](reports/P2_NEXT_PHASE.md)
+- Pilot: [reports/PILOT_RESULTS.md](reports/PILOT_RESULTS.md)
 - Questions and hypotheses: [RESEARCH_QUESTIONS.md](RESEARCH_QUESTIONS.md)
 - Rules fixed before training, and later changes: [DECISION_LOG.md](DECISION_LOG.md)
 - Plan: [ROADMAP.md](ROADMAP.md)
@@ -40,11 +51,13 @@ Exploratory analyses: `embedlab.filter_negatives`, `embedlab.fusion_sensitivity`
 
 The exact training queue is in `experiments/queue_commands.txt`.
 
+Phase 2 commands are at the end of [reports/P2_RESULTS.md](reports/P2_RESULTS.md); its training jobs are in `experiments/p2/jobs.txt`.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `configs/pilot.yaml` | Frozen settings |
+| `configs/pilot.yaml`, `configs/p2.yaml` | Frozen settings for each phase |
 | `src/embedlab/` | Library and command-line modules |
 | `experiments/` | Machine-readable results, per-query metrics, training logs |
 | `reports/` | Written reports |
