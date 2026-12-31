@@ -91,7 +91,7 @@ def ci(x, y, n=10000, seed=0):
 PAIRS = [("frozen", a) for a in P2["arms"]] + [("E1", "E2"), ("E2", "E3"), ("E1", "E3"), ("E2m", "E3"), ("E2", "E2m"), ("E1", "E2m"), ("E3d", "E3"), ("E1", "E3d")]
 
 
-def analyse(model, ds, lr, final):
+def analyse(model, ds, lr, final, save=True):
     arms = available(model, ds, lr); qids, dev = cell_scores(model, ds, "dev", arms)
     curve = {a: F.mean(0)[:, 0].mean(1) for a, (F, _) in dev.items()}; best = {a: int(np.argmax(c)) for a, c in curve.items()}
     res = {"seeds": {a: len(T) for a, T in arms.items()}, "dev_curve": {a: c.round(4).tolist() for a, c in curve.items()}, "w_dev": {a: W[i] for a, i in best.items()}}
@@ -113,19 +113,32 @@ def analyse(model, ds, lr, final):
     res["tuned_minus_dense"] = {a: ci(y[a, "dense"], y[a, "tuned_rrf"]) for a in S}
     res["mechanism"] = {a: dict(zip(MECH, np.nanmean(M.mean(0), 1).round(4).tolist())) for a, (_, M) in S.items()}
     res["mechanism_contrasts"] = {f"{b}-{a}": {m: ci(S[a][1][:, i], S[b][1][:, i]) for i, m in enumerate(MECH)} for a, b in P}
-    if final:
+    if final and save:
         np.savez_compressed(OUT / f"per_query_{model}_{ds}.npz", qids=np.array(qids), **{f"{a}_{s}": v.astype(np.float32) for (a, s), v in y.items()})
     return res
+
+
+def analyse_matched(model, ds, rate, final):
+    """Every arm at one learning rate: DECISION_LOG items 29 and 38."""
+    r = analyse(model, ds, {f"{model}/{ds}/{a}": rate for a in P2["arms"]}, final, save=False)
+    return {k: r[k] for k in ("seeds", "w_dev", "table", "seed_ndcg", "contrasts", "interaction_E2-E1", "mechanism", "mechanism_contrasts", "curve") if k in r}
 
 
 if __name__ == "__main__":
     final = sys.argv[1] == "final"; lr = json.loads((OUT / "selection.json").read_text())["lr"]
     from concurrent.futures import ProcessPoolExecutor
-    with ProcessPoolExecutor(4) as ex:
-        R = list(ex.map(analyse, *zip(*[(m, d, lr, final) for m, d in CELLS])))
-    out = {f"{m}/{d}": r for (m, d), r in zip(CELLS, R)}
-    (OUT / ("results_test.json" if final else "results_dev.json")).write_text(json.dumps(out, indent=1))
-    for c, r in out.items():
-        print(c, r["seeds"], r["w_dev"])
-        for a, t in r["table"].items():
-            print("  ", a, {s: v["ndcg@10"] for s, v in t.items()})
+    with ProcessPoolExecutor(int(sys.argv[2]) if len(sys.argv) > 2 else 4) as ex:
+        main = {f"{m}/{d}": ex.submit(analyse, m, d, lr, final) for m, d in CELLS}
+        matched = {f"{m}/{d}@{l}": ex.submit(analyse_matched, m, d, l, final) for m, d in CELLS for l in P2["lr_grid"]}
+        out, mat = {k: f.result() for k, f in main.items()}, {k: f.result() for k, f in matched.items()}
+    s = "test" if final else "dev"
+    (OUT / f"results_{s}.json").write_text(json.dumps(out, indent=1)); (OUT / f"results_{s}_matched_rate.json").write_text(json.dumps(mat, indent=1))
+    show = lambda c: " ".join(f"{k[:6]} {v['delta']:+.4f}[{v['lo']:+.3f},{v['hi']:+.3f}]" for k, v in c.items())
+    for c, r in {**out, **mat}.items():
+        print(c, r["seeds"], "w", r["w_dev"])
+        if "@" not in c:
+            for a, t in r["table"].items():
+                print("  ", a, {s: v["ndcg@10"] for s, v in t.items()})
+        for k in r["contrasts"]:
+            if "@" not in c or "frozen" not in k:
+                print("     ", k, show(r["contrasts"][k]))

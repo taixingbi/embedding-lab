@@ -17,3 +17,5 @@ logs/
 
 # Contains dataset text; never publish
 datasets/annotation/
+# Per-query scores (ids and numbers only) are published
+!experiments/p2/*.npz
