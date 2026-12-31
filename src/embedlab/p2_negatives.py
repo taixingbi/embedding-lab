@@ -1,6 +1,6 @@
-"""Phase 2 negatives: reranker filter (E3), its two controls (E2m, E3d) and the audit sample. Train labels only.
+"""Phase 2 negatives: reranker filter (E3), and its two controls (E2m, E3d). Train labels only.
 
-Usage: python -m embedlab.p2_negatives filter nfcorpus | rankmatched DATASET | densematched DATASET MODEL | audit DATASET
+Usage: python -m embedlab.p2_negatives filter nfcorpus | rankmatched DATASET | densematched DATASET MODEL | select JOBFILE
 """
 import json, sys
 import numpy as np, torch
@@ -123,5 +123,13 @@ def densematched(ds, model):
           "mean_sim_gap": round(float(np.nanmean(d)), 4)})
 
 
+def select_(jobfile):
+    from .p2_select import jobs, select
+    lr = select(); J = jobs(lr)
+    with open(jobfile, "a") as f:
+        f.write("".join(j + "\n" for j in J))
+    print("DEV selected", lr, len(J), "jobs appended")
+
+
 if __name__ == "__main__":
-    {"filter": filter_, "rankmatched": rankmatched, "densematched": densematched}[sys.argv[1]](*sys.argv[2:])
+    {"select": select_, "audit": lambda ds: __import__("embedlab.p2_audit", fromlist=["audit"]).audit(ds), "filter": filter_, "rankmatched": rankmatched, "densematched": densematched}[sys.argv[1]](*sys.argv[2:])

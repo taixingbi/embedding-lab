@@ -14,3 +14,6 @@ runs/
 *.npz
 logs/
 *.egg-info/
+
+# Contains dataset text; never publish
+datasets/annotation/

@@ -31,3 +31,31 @@ def test_rankmatched_control_keeps_shift_and_fallback_counts():
     count = lambda N: sorted(n.split("_")[1] if "_" in n else "rand" for n in N)
     assert count(neg) == count([r["bm25_filtered"] for r in rows])
     assert neg != [r["bm25_filtered"] for r in rows]
+
+
+def test_learning_rate_choice_prefers_lower_rate_on_ties():
+    from embedlab.p2_select import choose
+    assert choose({"3e-6": .4, "1e-5": .4, "3e-5": .39}) == "3e-6"
+    assert choose({"3e-6": .4, "1e-5": .5, "3e-5": .39}) == "1e-5"
+
+
+def test_fused_metrics_match_pytrec_and_pilot_rrf():
+    import numpy as np
+    from embedlab.p2_eval import fused_metrics, mechanism
+    from embedlab.ranking import METRICS, order, rrf, trec_metrics
+    from embedlab.fusion_sensitivity import ranks, wrrf
+    rng = np.random.default_rng(0); docs = [f"d{i}" for i in range(300)]
+    mk = lambda: {"q": {d: float(s) for d, s in zip(rng.choice(docs, 150, replace=False), rng.random(150))}}
+    for _ in range(20):
+        D, B = mk(), mk(); rel = {"q": {d: int(rng.integers(1, 3)) for d in rng.choice(docs, 12, replace=False)}}
+        rd, rb = ranks(D, 1000), ranks(B, 1000); F = fused_metrics(rd["q"], rb["q"], rel["q"], [0, .3, .5, 1])
+        for i, run in enumerate((B, wrrf(rd, rb, .3, 60), rrf([B, D], 60, 1000), D)):
+            assert np.allclose(F[i], [trec_metrics(rel, run)["q"][m] for m in METRICS], atol=1e-6)
+
+
+def test_mechanism_partitions_relevant_documents():
+    from embedlab.p2_eval import MECH, mechanism
+    d, b = [f"a{i}" for i in range(20)], ["a1", "z1", "z2"] + [f"y{i}" for i in range(20)]
+    m = dict(zip(MECH, mechanism(d, b, {"a1": 1, "a2": 1, "z1": 1, "missing": 1})))
+    assert (m["rel_both@10"], m["rel_dense_only@10"], m["rel_bm25_only@10"], m["union_recall@10"]) == (.25, .25, .25, .75)
+    assert m["recall@10|bm25_top50_found"] == .5 and m["recall@10|bm25_top50_missed"] == .5
