@@ -1,0 +1,24 @@
+"""Phase 3 shared pieces: names, and one train-then-score-dev job. python -m embedlab.p3 MODEL ARM SEED"""
+import json, sys
+import yaml
+from .data import *
+from .p2 import model_cfg, tag as p2_tag
+
+P3 = yaml.safe_load((ROOT / "configs/p3.yaml").read_text()); OUT = RESULTS / "p3"
+triples = lambda ds: f"p3_{ds}.jsonl"
+rows_of = lambda ds: [json.loads(x) for x in open(PROC / triples(ds))]
+
+
+def tag(model, ds, arm, seed=None):
+    return p2_tag(model, ds, "frozen") if arm == "frozen" else f"p3/{model}/{ds}/{arm}_s{seed}"
+
+
+if __name__ == "__main__":
+    from .evaluate import score
+    from .train import train
+    m, arm, seed = sys.argv[1], sys.argv[2], int(sys.argv[3]); ds, cfg, t = P3["dataset"], model_cfg(m), tag(m, P3["dataset"], arm, seed)
+    if not (CKPT / t / "model.safetensors").exists():
+        train(t, "full", arm, float(P3["lr"]), seed, 1, None, cfg, dataset=ds, triples=triples(ds))
+    r = score(t, CKPT / t, ds, "dev", cfg, save=False)[0]
+    p = OUT / "dev" / f"{t.replace('/', '_')}.json"; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(json.dumps(r, indent=1))
+    print("DEV", t, {k: round(v["ndcg@10"], 4) for k, v in r.items()}, flush=True)

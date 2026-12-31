@@ -109,3 +109,18 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
     - **Against H3**: no clear length effect while L3 stays clearly below L1.
 52. **Not yet fixed, and to be registered before training**: matching tolerance, search depth, treatment of rows without a match, learning rate, seeds and go/no-go thresholds.
 53. **No human annotation in this phase**, by instruction. It is deferred until a full manuscript draft exists.
+
+## 2026-12-31 17:58, new time limit and settings, before any matched data was built
+
+54. **The first 8-hour limit (08:21 to 16:21) expired** while the second half of the spec was awaited. A new 6-hour limit was approved and starts now.
+55. **Matching.** Length means tokens after truncation at 256. Tolerance is 20% of the target. BM25 candidates come from the original top 50. A row (query and positive) with no BM25 hit within tolerance of its positive is dropped from all four arms; a query is dropped when all its rows are.
+    - *L4*: the original BM25 negative. *L3*: the hit within tolerance of the positive's length that is closest to L4 in frozen BGE and MiniLM similarity and to the positive in length.
+    - *L2*: a random document as long as L4. *L1*: a random document as long as the positive, closest to L2 in similarity among up to 64 drawn.
+    - L3 may equal L4, and L1 may equal L2, when the original already fits. Those rows carry no contrast and their share is reported.
+    - The reranker is used for diagnostics only, on a fixed sample. It does not select negatives.
+56. **Training.** FiQA, BGE then MiniLM, seeds 0–2, learning rate 1e-5 for every arm, everything else as in Phase 2. Runs go in blocks of four arms per seed, so an early stop leaves complete comparisons.
+57. **Contrast check.** Adequate means a standardised difference in log visible tokens of at least 0.5 for L2 against L1 and for L4 against L3, and at most 0.1 in size between each arm and its length target. If not adequate, H3 is *inconclusive*.
+58. **H3 rule**, on test dense nDCG@10, with the comparisons of item 51. Dev is reported beside it: dev was not used to form H3 or, in this phase, to choose anything. A length effect of 0.01 is the smallest counted as meaningful.
+    - *A model supports H3* if L2−L1 and L4−L3 are both clearly negative, the length effect is at most −0.01 and negative in every seed, and it is also clearly negative on dev.
+    - **GO** (to independent confirmation): both models support H3. **NO-GO**: in both models the interval of the length effect lies above −0.01. **CONDITIONAL GO**: otherwise, if either comparison is clearly negative in either model. **INCONCLUSIVE**: anything else.
+59. **H1 and H2** cannot rise above CONDITIONAL GO here, because this design does not separate them.

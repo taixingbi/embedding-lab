@@ -1,0 +1,14 @@
+# Phase 3: negative source x visible document length. Registered in DECISION_LOG.md items 54-59.
+# Model, BM25, fusion and training settings are inherited from p2.yaml and pilot.yaml unchanged.
+dataset: fiqa
+models: [bge, minilm]          # in this order
+arms:                          # source, length target
+  L1: [random, positive]
+  L2: [random, bm25]
+  L3: [bm25, positive]
+  L4: [bm25, bm25]
+lr: "1e-5"
+seeds: [0, 1, 2]
+matching: {unit: tokens after truncation at 256, tolerance: 0.20, bm25_depth: 50, random_pool: 64, seed: 31, length_weight: 1.0}
+contrast: {min_between: 0.5, max_to_target: 0.1}
+meaningful: 0.01
