@@ -92,7 +92,7 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 
 # Phase 3
 
-## 2026-12-31 08:30, registered before any Phase 3 training
+## 2026-12-31 08:23, registered before any Phase 3 training
 
 48. **Previous results verified.** All 17 tests pass, and the Phase 2 tables and decisions regenerate identically from saved per-run outputs. Reusable: all E1, E2 and E3 checkpoints, frozen embeddings, BM25 runs and reranker score caches.
 49. **Three competing hypotheses, which may coexist.**
