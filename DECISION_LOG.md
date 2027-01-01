@@ -131,3 +131,8 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 61. **Decisions at this point.** H3 is *inconclusive* because its rule cannot be applied without test and MiniLM. H1 and H2 are *conditional*, provisionally, on dev evidence. Items 51 to 59 stay in force unchanged.
 62. **Dev was watched during training**, and dev effects are reported before the runs are complete. No setting, arm or job order was changed because of them. The three-seed versions of L2−L1 and L3−L1 are supplementary; the main tables use seeds with all four arms.
 63. **No confirmation run on ANTIQUE.** Time did not allow it. Data preparation is done and test labels have not been downloaded.
+
+## 2027-01-01 09:00, all 24 Phase 3 runs finished, before any Phase 3 test score
+
+64. **Training is complete.** The 13 missing runs finished between 07:23 and 09:00 with unchanged settings, and all 24 pass `embedlab.p3_validate`. The scoring code, the H3 rule (items 57 and 58) and the configuration are unchanged since registration. Test is scored once, next.
+65. **The slowdown of 31 December came from another project using the same GPU**, not from the experiment. It affected speed only.
