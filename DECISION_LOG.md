@@ -147,7 +147,7 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 
 # Phase 4: independent confirmation on ANTIQUE
 
-## 2027-01-01 09:45, registered before any matched data, embedding or score on ANTIQUE
+## 2027-01-01 09:41, registered before any matched data, embedding or score on ANTIQUE
 
 71. **Approved after review: L2−L1 is the primary comparison.** It differs only in length. L4−L3, L3−L1, L4−L2, the average length and source effects and the interaction are secondary. The H3 rule of item 58 stays with FiQA.
 72. **Design.** The four arms, both models, three seeds, learning rate 1e-5 and every other setting as on FiQA (`configs/p3.yaml`). MiniLM runs first, in blocks of four arms per seed. Matching rules of item 55 are unchanged. Dev is 200 queries held out from train before mining.
