@@ -75,3 +75,14 @@ def test_chunked_encoding_matches_single_batch():
     with torch.no_grad():
         a = embed(model, collate(tok, texts, 256, model.device)); b = embed_chunked(tok, model, texts, 256, chunk=2)
     assert (a - b).abs().max() < 1e-4
+
+
+def test_rounding_ties_follow_trec_eval():
+    """Two RRF sums that are equal apart from float64 rounding: both evaluators must order them by document id."""
+    hi, lo = 0.018070818070818073, 0.01807081807081807
+    assert hi != lo and np.float32(hi) == np.float32(lo)
+    for n in (8, 9):  # inside the top 10, and across the cut at 10
+        run = {"q": {**{f"x{i}": 1.0 - i / 100 for i in range(n)}, "a": hi, "b": lo}}
+        qrels = {"q": {"a": 3}}
+        a, b = own_metrics(qrels, run)["q"], trec_metrics(qrels, run)["q"]
+        assert all(abs(a[k] - b[k]) < 1e-6 for k in a), (n, a, b)

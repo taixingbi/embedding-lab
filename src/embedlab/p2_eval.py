@@ -17,13 +17,13 @@ MECH = ("share_top10_in_bm25_top10", "share_top10_in_bm25_top50", "rel_both@10",
 
 
 def fused_metrics(dense, bm, rel, weights, k=60):
-    """All metrics for one query at every weight. dense/bm: {doc: rank}. Ties: doc id descending, as in trec_eval."""
+    """All metrics for one query at every weight. dense/bm: {doc: rank}. Ties (in single precision): doc id descending, as in trec_eval."""
     docs = sorted(dense.keys() | bm.keys(), reverse=True)
     rd = np.array([1 / (k + dense[d]) if d in dense else 0. for d in docs]); rb = np.array([1 / (k + bm[d]) if d in bm else 0. for d in docs])
     g = np.array([rel.get(d, 0) for d in docs]); w = np.array(weights)[:, None]
     # Weight 0/1 keep only that system's own documents, so zero-score padding never enters a ranking.
     s = w * rd + (1 - w) * rb
-    top = np.argsort(-s, axis=1, kind="stable")[:, :100]; G = np.where(np.take_along_axis(s, top, 1) > 0, g[top], 0)
+    top = np.argsort(-s.astype(np.float32), axis=1, kind="stable")[:, :100]; G = np.where(np.take_along_axis(s, top, 1) > 0, g[top], 0)
     if G.shape[1] < 100:
         G = np.pad(G, ((0, 0), (0, 100 - G.shape[1])))
     disc = 1 / np.log2(np.arange(2, 12)); ideal = sorted(rel.values(), reverse=True)[:10]; hit = G > 0

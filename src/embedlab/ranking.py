@@ -9,6 +9,11 @@ def order(scores):
     return [d for d, _ in sorted(scores.items(), key=lambda x: (x[1], x[0]), reverse=True)]
 
 
+def order32(scores):
+    """The order trec_eval sees: it stores scores in single precision, so RRF sums that differ only by rounding are ties."""
+    return order({d: float(np.float32(s)) for d, s in scores.items()})
+
+
 def rrf(runs, k, depth):
     out = {}
     for q in runs[0]:
@@ -24,7 +29,7 @@ def own_metrics(qrels, run):
     """Independent implementation, used to cross-check pytrec_eval."""
     out = {}
     for q, rel in qrels.items():
-        top = order(run.get(q, {}))[:100]
+        top = order32(run.get(q, {}))[:100]
         g = [rel.get(d, 0) for d in top]
         disc = 1 / np.log2(np.arange(2, 12))
         ideal = sorted(rel.values(), reverse=True)[:10]
@@ -38,7 +43,7 @@ def trec_metrics(qrels, run):
     """pytrec_eval is the evaluator BEIR itself wraps. Queries with no results score 0."""
     ev = pytrec_eval.RelevanceEvaluator(qrels, {"ndcg_cut.10", "recall.5,10,100"})
     res = ev.evaluate({q: run.get(q) or {"__none__": 0.0} for q in qrels})
-    cut = {q: {d: s for d, s in sorted(run.get(q, {}).items(), key=lambda x: (x[1], x[0]), reverse=True)[:10]}
+    cut = {q: {d: run[q][d] for d in order32(run.get(q, {}))[:10]}
            or {"__none__": 0.0} for q in qrels}
     rr = pytrec_eval.RelevanceEvaluator(qrels, {"recip_rank"}).evaluate(cut)
     return {q: {"ndcg@10": r["ndcg_cut_10"], "mrr@10": rr[q]["recip_rank"],
