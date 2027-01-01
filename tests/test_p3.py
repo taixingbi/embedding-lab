@@ -49,3 +49,15 @@ def test_registered_h3_rule():
     assert decide(both(none, none), both(none, none), True)["H3"] == "NO-GO"
     assert decide(both(yes, yes), both(yes, yes), False)["H3"] == "INCONCLUSIVE"
     assert decide({"bge": none}, {"bge": none}, True)["H3"] == "INCONCLUSIVE"          # one model is not enough for NO-GO
+
+
+def test_registered_confirmation_rule():
+    from embedlab.p3_eval import confirm
+    iv = lambda d, h: {"delta": d, "lo": d - h, "hi": d + h, "per_seed": [d] * 3}; both = lambda x, y: {"bge": x, "minilm": y}
+    yes, small, wide, none = iv(-.02, .008), iv(-.006, .003), iv(-.006, .009), iv(0, .005)
+    r = lambda x, y, ok=True: confirm(both(x, y), ok)["length_effect"]
+    assert r(yes, yes) == r(small, yes) == "CONFIRMED" and not confirm(both(small, yes), True)["at_least_meaningful_size"]["bge"]
+    assert r(yes, wide) == "PARTLY CONFIRMED" and r(none, none) == "NOT CONFIRMED" and r(wide, none) == "INCONCLUSIVE"
+    assert r(yes, yes, False) == "INCONCLUSIVE" and confirm({"minilm": yes}, True)["length_effect"] == "INCONCLUSIVE"
+    mixed = yes | {"per_seed": [-.03, -.03, .001]}
+    assert r(mixed, yes) == "PARTLY CONFIRMED"

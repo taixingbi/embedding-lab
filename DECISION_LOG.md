@@ -144,3 +144,19 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 68. **H1 and H2: CONDITIONAL GO.** L3−L1 is clearly negative on test in both models, but on dev only for BGE. The design does not separate the two.
 69. **Supplementary two- and three-seed dev files of items 60 to 62 were removed**, because the final file now covers all three seeds. They remain in the git history.
 70. **ANTIQUE is not started.** It waits for a research review, by instruction.
+
+# Phase 4: independent confirmation on ANTIQUE
+
+## 2027-01-01 09:45, registered before any matched data, embedding or score on ANTIQUE
+
+71. **Approved after review: L2−L1 is the primary comparison.** It differs only in length. L4−L3, L3−L1, L4−L2, the average length and source effects and the interaction are secondary. The H3 rule of item 58 stays with FiQA.
+72. **Design.** The four arms, both models, three seeds, learning rate 1e-5 and every other setting as on FiQA (`configs/p3.yaml`). MiniLM runs first, in blocks of four arms per seed. Matching rules of item 55 are unchanged. Dev is 200 queries held out from train before mining.
+73. **Gate before training.** L2−L1 needs a standardised length difference of at least 0.5, with L1 within 0.1 of the positives and L2 within 0.1 of L4. If this fails, nothing is trained and the result goes back for review. A shortfall in L4−L3 alone does not stop the experiment; it is reported.
+74. **Primary metric and result.** Dense nDCG@10 on ANTIQUE test, paired bootstrap over queries. A model *supports* the length effect if the 95% interval of L2−L1 lies below zero and all three seeds are negative.
+    - **CONFIRMED**: both models support it. **PARTLY CONFIRMED**: one does. **NOT CONFIRMED**: neither does, and both intervals lie above −0.01. **INCONCLUSIVE**: anything else, or the gate fails.
+    - Whether each estimate reaches −0.01 is reported separately. A confirmed effect can still be too small to matter.
+75. **Power is limited.** ANTIQUE has 200 test queries against 648 for FiQA. With FiQA's variance the interval would be about ±0.008 (BGE) and ±0.010 (MiniLM). If the effects were as large as on FiQA, BGE would show a clear result only about 63% of the time. So a result short of CONFIRMED is not evidence against the effect unless it is NOT CONFIRMED.
+76. **Registered checks that cannot change the result**: L2−L1 on dev and test together (400 queries); test with the official relevance mapping; recall@10 by length of the relevant document; documents under 256 tokens only.
+77. **Relevance.** Grades 3 and 4 count as relevant, with gains 2 and 3, as in train and dev. The dataset's readme recommends gain = grade − 1 for nDCG, which also rewards grade 2. That version is the check in item 76.
+78. **Test labels** are downloaded by `embedlab.p3_antique_test`, which refuses to run until all 24 runs are validated. Test is scored once.
+79. **Exposure.** ANTIQUE comes from Yahoo! Answers. BGE's paper describes 200 million English pairs without listing their sources, so exposure is possible and unresolved. MiniLM discloses only MS MARCO.

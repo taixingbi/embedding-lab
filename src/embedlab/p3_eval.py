@@ -114,6 +114,28 @@ def decide(test, dev, adequate):
     return {"supports_H3": sup, "contrast_adequate": adequate, "H3": h3, "source_effect_clear_at_matched_length": {m: down(e["L3-L1"]) for m, e in test.items()}}
 
 
+def confirm(test, adequate):
+    """Independent confirmation on a second dataset. test: {model: L2-L1 interval on dense nDCG@10}. Registered in items 71-75."""
+    sup = {m: down(c) and all(x < 0 for x in c["per_seed"]) for m, c in test.items()}; every = len(test) == len(P3["models"])
+    if not adequate or not every: r = "INCONCLUSIVE"
+    elif all(sup.values()): r = "CONFIRMED"
+    elif any(sup.values()): r = "PARTLY CONFIRMED"
+    elif all(c["lo"] > -P3["meaningful"] for c in test.values()): r = "NOT CONFIRMED"
+    else: r = "INCONCLUSIVE"
+    return {"supports": sup, "contrast_adequate": adequate, "at_least_meaningful_size": {m: c["delta"] <= -P3["meaningful"] for m, c in test.items()}, "length_effect": r}
+
+
+def pooled(model, ds, extra=None):
+    """L2-L1 on dev and test queries together, and on test with another relevance file (sensitivity checks)."""
+    out, D = {}, []
+    for split in ("dev", "test"):
+        qr, bm = load_qrels(ds, split, True), bm25_run(ds, split, model_cfg(model), True); Y = {a: np.array([run_scores(model, ds, tag(model, ds, a, s), split, qr, bm, check=False)[0][-1, 0] for s in P3["seeds"]]) for a in ("L1", "L2")}; D.append(Y)
+    out["dev+test"] = effect({a: np.concatenate([d[a] for d in D], 1) for a in ("L1", "L2")}, EFFECTS["L2-L1"])
+    if extra and (RAW / ds / "qrels" / f"{extra}.tsv").exists():
+        qr = load_qrels(ds, extra, True); Y = {a: np.array([run_scores(model, ds, tag(model, ds, a, s), "test", qr, bm, check=False)[0][-1, 0] for s in P3["seeds"]]) for a in ("L1", "L2")}; out[extra] = effect(Y, EFFECTS["L2-L1"])
+    return out
+
+
 if __name__ == "__main__":
     from concurrent.futures import ProcessPoolExecutor
     ds = sys.argv[2] if len(sys.argv) > 2 else P3["dataset"]; splits = ("dev", "test") if sys.argv[1] == "final" else ("dev",)
@@ -123,10 +145,16 @@ if __name__ == "__main__":
     fmt = lambda c: f"{c['delta']:+.4f}[{c['lo']:+.4f},{c['hi']:+.4f}]"
     if "test" in splits:
         bal = json.loads((OUT / f"balance_{ds}.json").read_text())["contrast"]["adequate"]; E = lambda s: {m: R[f"{m}/{s}"]["effects"]["dense"]["ndcg@10"] for m in M}
-        R["decision"] = decide(E("test"), E("dev"), bal); print(json.dumps(R["decision"]))
+        if ds == P3["dataset"]:
+            R["decision"] = decide(E("test"), E("dev"), bal)
+        else:
+            C, c = json.loads((OUT / f"balance_{ds}.json").read_text())["contrast"], P3["contrast"]
+            R["decision"] = confirm({m: e["L2-L1"] for m, e in E("test").items()}, C["between"]["L2-L1"] >= c["min_between"] and all(abs(C["to_target"][k]) <= c["max_to_target"] for k in ("L1-pos", "L2-L4")))
+            R["sensitivity"] = {m: pooled(m, ds, "test_official") for m in M}; print(json.dumps(R["sensitivity"]))
+        print(json.dumps(R["decision"]))
     (OUT / f"results_{ds}_{'final' if 'test' in splits else 'dev'}.json").write_text(json.dumps(R, indent=1))
     for k, r in R.items():
-        if k == "decision": continue
+        if k in ("decision", "sensitivity"): continue
         print("\n##", k, r["queries"], "queries, seeds", r["seeds"])
         for s, t in r["table"].items(): print(s, {a: (v["ndcg@10"], v["seed_ndcg@10"]) for a, v in t.items()})
         for s in r["effects"]: print(s, "nDCG", {e: fmt(c) for e, c in r["effects"][s]["ndcg@10"].items()})
