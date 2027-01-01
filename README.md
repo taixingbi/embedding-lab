@@ -1,17 +1,20 @@
 # embedding-lab
 
-Training and evaluating domain-specific embedding models for retrieval, on Apple MPS. The current question is how the choice of
-negatives (random, BM25, filtered BM25) affects dense and hybrid retrieval.
+Training and evaluating domain-specific embedding models for retrieval, on Apple MPS. The current question is why
+BM25 negatives damage dense retrieval: false negatives, difficulty or document length.
 
 **Findings so far** (FiQA and NFCorpus; BGE-small and MiniLM; three seeds in most arms):
 
 - BM25 hard negatives lower dense nDCG@10 against random negatives in all four dataset and model combinations.
 - Filtering them with a reranker recovers part of the loss and never clearly beats random negatives.
 - BM25 negatives win under equal-weight fusion only for BGE on FiQA. That reversal did not replicate.
-- On FiQA the damage falls mostly on long relevant documents, and BM25 negatives are unusually long there. This is a post hoc finding, still to be tested.
+- On FiQA the damage falls mostly on long relevant documents, and BM25 negatives are unusually long there. This was a post hoc finding; Phase 3 tests it.
+- **Phase 3 is in progress (11 of 24 runs, BGE only, test not scored).** On FiQA dev, negatives longer than positives clearly lower dense nDCG@10, for random and BM25 negatives alike. BM25 negatives also hurt when lengths match. No decision has been made yet.
 
 **Reports**
 
+- Phase 3: [results](reports/P3_RESULTS.md), [length mechanism](reports/P3_LENGTH_MECHANISM.md), [matching](reports/P3_MATCHING_DIAGNOSTICS.md), [negative audit](reports/P3_NEGATIVE_AUDIT.md),
+  [literature](reports/P3_LITERATURE_REVIEW.md), [external dataset](reports/P3_EXTERNAL_DATASET_AUDIT.md), [next steps](reports/P3_NEXT_PHASE.md)
 - Phase 2: [results](reports/P2_RESULTS.md), [fusion](reports/P2_FUSION_SENSITIVITY.md), [mechanism](reports/P2_MECHANISM_ANALYSIS.md),
   [negative audit](reports/P2_NEGATIVE_AUDIT.md), [literature](reports/P2_LITERATURE_REVIEW.md), [next steps](reports/P2_NEXT_PHASE.md)
 - Pilot: [reports/PILOT_RESULTS.md](reports/PILOT_RESULTS.md)
@@ -53,11 +56,13 @@ The exact training queue is in `experiments/queue_commands.txt`.
 
 Phase 2 commands are at the end of [reports/P2_RESULTS.md](reports/P2_RESULTS.md); its training jobs are in `experiments/p2/jobs.txt`.
 
+Phase 3, including how to finish the remaining runs: [reports/P3_RESULTS.md](reports/P3_RESULTS.md#continue); its training jobs are in `experiments/p3/jobs.txt`.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `configs/pilot.yaml`, `configs/p2.yaml` | Frozen settings for each phase |
+| `configs/pilot.yaml`, `configs/p2.yaml`, `configs/p3.yaml` | Frozen settings for each phase |
 | `src/embedlab/` | Library and command-line modules |
 | `experiments/` | Machine-readable results, per-query metrics, training logs |
 | `reports/` | Written reports |

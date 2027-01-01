@@ -124,3 +124,10 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
     - *A model supports H3* if L2−L1 and L4−L3 are both clearly negative, the length effect is at most −0.01 and negative in every seed, and it is also clearly negative on dev.
     - **GO** (to independent confirmation): both models support H3. **NO-GO**: in both models the interval of the length effect lies above −0.01. **CONDITIONAL GO**: otherwise, if either comparison is clearly negative in either model. **INCONCLUSIVE**: anything else.
 59. **H1 and H2** cannot rise above CONDITIONAL GO here, because this design does not separate them.
+
+## 2026-12-31 23:05, at the end of the Phase 3 window, before any Phase 3 test score
+
+60. **Training stopped at 11 of 24 runs.** The queue starts no job after 22:48, and runs had slowed from about 13 to between 22 and 60 minutes. BGE L4 seed 2 and all of MiniLM are missing. Test is *not* scored: the plan scores it once, after all runs, and scoring now would let test results influence whether and how the rest is run.
+61. **Decisions at this point.** H3 is *inconclusive* because its rule cannot be applied without test and MiniLM. H1 and H2 are *conditional*, provisionally, on dev evidence. Items 51 to 59 stay in force unchanged.
+62. **Dev was watched during training**, and dev effects are reported before the runs are complete. No setting, arm or job order was changed because of them. The three-seed versions of L2−L1 and L3−L1 are supplementary; the main tables use seeds with all four arms.
+63. **No confirmation run on ANTIQUE.** Time did not allow it. Data preparation is done and test labels have not been downloaded.

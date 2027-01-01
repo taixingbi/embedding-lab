@@ -6,9 +6,11 @@ Scope: embedding training and retrieval. No generator training, agent orchestrat
 |---|---|---|
 | A | Finance adaptation pilot | done, see `reports/PILOT_RESULTS.md` |
 | B | Negative sampling: replication on FiQA and NFCorpus with two encoders | done, see `reports/P2_RESULTS.md` |
-| C | Mechanism: length-matched negatives, then human labels | next; see `reports/P2_NEXT_PHASE.md` |
-| D | Larger or different models and more than one training recipe | phase C separates length, false negatives and lexical overlap |
+| C1 | Mechanism: length-matched negatives on FiQA | **in progress**, 11 of 24 runs done; see `reports/P3_RESULTS.md` |
+| C2 | Independent confirmation on ANTIQUE | C1 reaches GO or CONDITIONAL GO on length |
+| C3 | Human labels to separate false negatives from difficulty | a full manuscript draft exists |
+| D | Larger or different models and more than one training recipe | phases C1 to C3 separate length, false negatives and difficulty |
 | E | Legal: the same comparison | phase D is complete |
 | F | Manuscript | a systematic literature search supports the claimed gap |
 
-Details of the next step are in `reports/P2_NEXT_PHASE.md`.
+Details of the next step are in `reports/P3_NEXT_PHASE.md`.
