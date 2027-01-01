@@ -9,12 +9,12 @@ BM25 negatives damage dense retrieval: false negatives, difficulty or document l
 - Filtering them with a reranker recovers part of the loss and never clearly beats random negatives.
 - BM25 negatives win under equal-weight fusion only for BGE on FiQA. That reversal did not replicate.
 - On FiQA the damage falls mostly on long relevant documents, and BM25 negatives are unusually long there. This was a post hoc finding; Phase 3 tests it.
-- **Phase 3 is in progress (11 of 24 runs, BGE only, test not scored).** On FiQA dev, negatives longer than positives clearly lower dense nDCG@10, for random and BM25 negatives alike. BM25 negatives also hurt when lengths match. No decision has been made yet.
+- **Phase 3, a controlled test on FiQA (24 runs, two models):** negatives longer than the positives lower dense nDCG@10, by 0.021 for BGE and 0.035 for MiniLM, mostly on long relevant documents. BM25 negatives also hurt when lengths match. This still needs confirmation on another dataset.
 
 **Reports**
 
 - Phase 3: [results](reports/P3_RESULTS.md), [length mechanism](reports/P3_LENGTH_MECHANISM.md), [matching](reports/P3_MATCHING_DIAGNOSTICS.md), [negative audit](reports/P3_NEGATIVE_AUDIT.md),
-  [literature](reports/P3_LITERATURE_REVIEW.md), [external dataset](reports/P3_EXTERNAL_DATASET_AUDIT.md), [next steps](reports/P3_NEXT_PHASE.md)
+  [literature](reports/P3_LITERATURE_REVIEW.md), [external dataset](reports/P3_EXTERNAL_DATASET_AUDIT.md), [hardware](reports/P3_HARDWARE_DIAGNOSTICS.md), [next steps](reports/P3_NEXT_PHASE.md)
 - Phase 2: [results](reports/P2_RESULTS.md), [fusion](reports/P2_FUSION_SENSITIVITY.md), [mechanism](reports/P2_MECHANISM_ANALYSIS.md),
   [negative audit](reports/P2_NEGATIVE_AUDIT.md), [literature](reports/P2_LITERATURE_REVIEW.md), [next steps](reports/P2_NEXT_PHASE.md)
 - Pilot: [reports/PILOT_RESULTS.md](reports/PILOT_RESULTS.md)
@@ -56,7 +56,7 @@ The exact training queue is in `experiments/queue_commands.txt`.
 
 Phase 2 commands are at the end of [reports/P2_RESULTS.md](reports/P2_RESULTS.md); its training jobs are in `experiments/p2/jobs.txt`.
 
-Phase 3, including how to finish the remaining runs: [reports/P3_RESULTS.md](reports/P3_RESULTS.md#continue); its training jobs are in `experiments/p3/jobs.txt`.
+Phase 3 commands are at the end of [reports/P3_RESULTS.md](reports/P3_RESULTS.md#reproduce); its training jobs are in `experiments/p3/jobs.txt`.
 
 ## Layout
 

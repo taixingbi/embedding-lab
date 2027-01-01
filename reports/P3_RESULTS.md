@@ -1,103 +1,128 @@
 # Phase 3 results: negative source against document length (FiQA)
 
-**Phase 3 is incomplete: 11 of 24 training runs finished, all with BGE, and test has not been scored.** The registered decision on the length hypothesis (H3) therefore cannot be made yet.
-On dev, making negatives longer than positives clearly lowers BGE's dense nDCG@10, both for random and for BM25 negatives.
+**Negatives longer than the positives lower dense nDCG@10 in both models, so the length hypothesis (H3) passes its registered rule: GO to independent confirmation.**
+This is not yet a confirmed finding, because H3 was formed on this same dataset. Length is also not the only cause: BM25 negatives still hurt when lengths match.
 
-## What ran
+All 24 runs are complete and validated. Test was scored once, after the last run.
 
-| Model | Seed 0 | Seed 1 | Seed 2 |
-|---|---|---|---|
-| BGE | L1 L2 L3 L4 | L1 L2 L3 L4 | L1 L2 L3; **L4 missing** |
-| MiniLM | none | none | none |
+## Design
 
-- Arms: L1 random negative as long as the positive; L2 random negative as long as the BM25 negative; L3 BM25 negative as long as the positive; L4 the original BM25 negative. Matching is described in [P3_MATCHING_DIAGNOSTICS.md](P3_MATCHING_DIAGNOSTICS.md).
-- Every run: 12,305 rows, 384 steps, learning rate 1e-5, batch 32, one explicit negative.
-- **Test stays sealed.** The plan scores it once, after all runs (`DECISION_LOG.md` item 60). All numbers below are dev: 500 queries, one dataset, one model.
-
-## Dense and hybrid scores
-
-Mean nDCG@10 over seeds 0 and 1, which have all four arms. "Equal hybrid" is BM25 and dense with equal weights.
-
-| Arm | Dense | Dense, by seed (0, 1, 2) | Recall@10 | Recall@100 | MRR@10 | Equal hybrid |
-|---|---|---|---|---|---|---|
-| Frozen BGE | 0.410 | | | | | 0.371 |
-| L1 random, positive's length | **0.421** | 0.424, 0.418, 0.421 | 0.496 | 0.740 | 0.499 | 0.382 |
-| L2 random, BM25's length | 0.411 | 0.410, 0.411, 0.407 | 0.485 | 0.736 | 0.486 | 0.386 |
-| L3 BM25, positive's length | 0.407 | 0.407, 0.407, 0.408 | 0.474 | 0.739 | 0.486 | 0.402 |
-| L4 BM25, original | 0.370 | 0.371, 0.369, – | 0.441 | 0.704 | 0.443 | **0.403** |
-
-Recall and MRR use every finished seed (three for L1 to L3, two for L4).
-
-## Effects
-
-![Effects of negative length and source on dev](figures/p3_effects_bge_fiqa_dev.png)
-
-Differences in nDCG@10 with 95% intervals over queries, seeds 0 and 1:
-
-| Comparison | Dense | Equal hybrid |
+| Arm | Negative | Length of the negative |
 |---|---|---|
-| L2 − L1: longer random negatives | **−0.010** [−0.017, −0.004] | +0.004 [−0.000, +0.008] |
-| L4 − L3: longer BM25 negatives | **−0.037** [−0.047, −0.028] | +0.001 [−0.006, +0.008] |
-| L3 − L1: BM25 source, positive's length | **−0.014** [−0.025, −0.003] | **+0.020** [+0.013, +0.028] |
-| L4 − L2: BM25 source, BM25's length | **−0.041** [−0.052, −0.029] | **+0.018** [+0.009, +0.027] |
-| Length effect (mean of the first two) | **−0.024** [−0.030, −0.017] | +0.002 [−0.002, +0.007] |
-| Source effect (mean of the next two) | **−0.027** [−0.037, −0.017] | **+0.019** [+0.012, +0.026] |
-| Interaction | **−0.027** [−0.037, −0.017] | −0.003 [−0.010, +0.005] |
+| L1 | Random | Same as the positive |
+| L2 | Random | Same as the BM25 negative |
+| L3 | BM25 | Same as the positive |
+| L4 | BM25, original | Its own, usually longer than the positive |
 
-Bold means the interval excludes zero. Intervals are not corrected for multiple comparisons.
+Two models (BGE-small, MiniLM), three seeds, 12,305 training rows, 384 steps, learning rate 1e-5 for every run. Matching and balance: [P3_MATCHING_DIAGNOSTICS.md](P3_MATCHING_DIAGNOSTICS.md).
 
-- **Three seeds agree where they exist.** L2 − L1 is −0.014, −0.007 and −0.013 (mean −0.011 [−0.017, −0.005]). L3 − L1 is −0.017, −0.011 and −0.013 (mean −0.014 [−0.024, −0.003]).
-- **Length and BM25 source make each other worse.** Extra length costs about 0.010 with random negatives and 0.037 with BM25 negatives.
-- **Fine-tuning barely beats the frozen model.** L1 is +0.011 [−0.002, +0.024] against frozen BGE, which is not clear. L4 is clearly worse: −0.040 [−0.058, −0.023].
-- **The dense damage does not carry over to the hybrid.** BM25-source arms are better under equal weights. Phase 2 found that this reversal did not replicate beyond BGE on FiQA.
+## Test scores
 
-## Evidence on the three hypotheses
+Means over three seeds, 648 queries. "Equal hybrid" is BM25 and dense with equal weights.
 
-| Hypothesis | Evidence so far (dev, BGE only) | Decision |
+| Model | Arm | nDCG@10 | By seed | Recall@10 | Recall@100 | MRR@10 | Equal hybrid nDCG@10 |
+|---|---|---|---|---|---|---|---|
+| BGE | Frozen | 0.403 | | 0.463 | 0.696 | 0.488 | 0.367 |
+| | L1 | **0.408** | 0.408, 0.407, 0.410 | 0.473 | 0.722 | 0.488 | 0.376 |
+| | L2 | 0.399 | 0.400, 0.397, 0.399 | 0.465 | 0.717 | 0.475 | 0.384 |
+| | L3 | 0.392 | 0.392, 0.392, 0.392 | 0.452 | 0.716 | 0.472 | 0.394 |
+| | L4 | 0.359 | 0.359, 0.358, 0.360 | 0.419 | 0.690 | 0.437 | **0.397** |
+| MiniLM | Frozen | **0.230** | | 0.289 | 0.494 | 0.280 | 0.293 |
+| | L1 | 0.224 | 0.223, 0.223, 0.227 | 0.296 | 0.546 | 0.274 | **0.308** |
+| | L2 | 0.202 | 0.205, 0.200, 0.200 | 0.264 | 0.522 | 0.252 | 0.300 |
+| | L3 | 0.213 | 0.214, 0.213, 0.211 | 0.279 | 0.518 | 0.265 | 0.308 |
+| | L4 | 0.166 | 0.163, 0.167, 0.168 | 0.215 | 0.454 | 0.220 | 0.287 |
+
+**No arm clearly beats the frozen model on dense nDCG@10.** L1 is +0.006 [−0.003, +0.014] for BGE and −0.006 [−0.019, +0.007] for MiniLM. L3 and L4 are clearly worse in both, and so is L2 for MiniLM. The experiment explains damage; it does not show a training gain.
+
+## Effects on dense nDCG@10
+
+Differences with 95% intervals over queries. Bold means the interval excludes zero. Intervals are not corrected for multiple comparisons.
+
+| Comparison | BGE, test | BGE, dev | MiniLM, test | MiniLM, dev |
+|---|---|---|---|---|
+| L2 − L1: length, random negatives | **−0.009** [−0.014, −0.005] | **−0.011** | **−0.022** [−0.028, −0.017] | **−0.017** |
+| L4 − L3: length, BM25 negatives | **−0.033** [−0.041, −0.025] | **−0.036** | **−0.047** [−0.057, −0.037] | **−0.047** |
+| **Length effect** (mean of these) | **−0.021** [−0.027, −0.016] | **−0.024** | **−0.035** [−0.042, −0.028] | **−0.032** |
+| L3 − L1: source, positive's length | **−0.016** [−0.024, −0.008] | **−0.014** | **−0.011** [−0.019, −0.004] | +0.001 |
+| L4 − L2: source, BM25's length | **−0.040** [−0.050, −0.030] | **−0.039** | **−0.036** [−0.045, −0.027] | **−0.028** |
+| **Source effect** (mean of these) | **−0.028** [−0.036, −0.020] | **−0.026** | **−0.024** [−0.031, −0.017] | **−0.014** |
+| **Interaction** | **−0.024** [−0.031, −0.016] | **−0.025** | **−0.024** [−0.033, −0.016] | **−0.030** |
+
+![Effects for BGE on test](figures/p3_effects_bge_fiqa_test.png)
+
+![Effects for MiniLM on test](figures/p3_effects_minilm_fiqa_test.png)
+
+- **Both factors hurt, and they amplify each other.** Extra length costs more when the negatives come from BM25.
+- **Seeds agree.** All seven effects have the same sign in all three seeds of both models. Intervals that also resample seeds still exclude zero.
+- **Recall@10 and MRR@10 tell the same story.** The length effect is −0.021 and −0.024 for BGE, and −0.048 and −0.033 for MiniLM. Recall@100 also falls (−0.016 and −0.044).
+
+## Decision on H3
+
+| Registered requirement (`DECISION_LOG.md` items 57–58) | BGE | MiniLM |
 |---|---|---|
-| **H3**, length bias | Both length comparisons clearly negative. The cleaner one, L2 − L1, is small | **INCONCLUSIVE**: the rule needs test scores and both models |
-| **H1**, false negatives | BM25 negatives still hurt at the positive's length (L3 − L1) | **CONDITIONAL GO**, provisional |
-| **H2**, semantic difficulty | Same comparison, same evidence | **CONDITIONAL GO**, provisional |
+| Length contrast at least 0.5 in both pairs | 0.56, 0.54 | same data |
+| L2 − L1 clearly negative on test | Yes | Yes |
+| L4 − L3 clearly negative on test | Yes | Yes |
+| Length effect at most −0.01, negative in every seed | −0.021 | −0.035 |
+| Length effect clearly negative on dev | Yes | Yes |
+| **Supports H3** | **Yes** | **Yes** |
 
-**This design cannot separate H1 from H2.** BM25 negatives are both harder and more often suspected false negatives (35–43% against about 1–2% for random), according to one reranker and no human labels.
+**H3: GO.** The code applied the rule as registered.
 
-**How much of the damage is length?** The gap from L1 to L4 is −0.051. Going through L2, length accounts for 0.010 of it. Going through L3, it accounts for 0.037. The answer depends on the order because the two factors interact, so no single share should be quoted.
+**Read the size with care.** L2 − L1 is the clean test of length, and for BGE it is −0.009, just under the 0.01 we had called meaningful. The average passes because of L4 − L3, which is partly confounded (below). For MiniLM the clean comparison alone is −0.022.
+
+## For and against length as the explanation
+
+| For | Against, or limiting |
+|---|---|
+| Random negatives alone show it, with similarity and reranker scores balanced | The clean effect is small for BGE |
+| Both models, all seeds, dev and test | One dataset, and the one H3 came from |
+| Losses fall on long relevant documents ([P3_LENGTH_MECHANISM.md](P3_LENGTH_MECHANISM.md)) | BM25 negatives hurt at matched length too |
+| | Under equal-weight fusion it disappears or reverses for BGE |
+
+**How much of the damage is length?** The L1-to-L4 drop is −0.049 for BGE and −0.058 for MiniLM. Length accounts for 19% and 38% of it if changed first (through L2), and 67% and 80% if changed last (through L3). The factors interact, so no single share is correct, and length should not be called the primary cause.
+
+## H1 and H2
+
+| Hypothesis | Evidence | Decision |
+|---|---|---|
+| H1, false negatives | BM25 negatives hurt at matched length (test, both models). A reranker suspects 35–43% of them, against 1–2% of random ones | **CONDITIONAL GO** |
+| H2, semantic difficulty | The same comparison. BM25 negatives are also far more similar to the query | **CONDITIONAL GO** |
+
+**This experiment cannot tell H1 from H2.** The two go together in BM25 negatives, no human has checked the labels, and lexical overlap differs as well. On dev the matched-length effect is absent for MiniLM (+0.001), so this evidence is less consistent than that for length.
+
+## Equal-weight hybrid (secondary)
+
+| Effect, test nDCG@10 | BGE | MiniLM |
+|---|---|---|
+| Length | **+0.006** [+0.002, +0.010] | **−0.015** [−0.020, −0.010] |
+| Source | **+0.015** [+0.009, +0.021] | **−0.007** [−0.013, −0.001] |
+
+The models disagree: for BGE, the negatives that hurt dense retrieval help the hybrid slightly. The case for length-aware sampling therefore rests on dense retrieval only.
 
 ## Remaining confounds
 
-1. **L4 − L3 is not length alone.** L3's negatives rank lower in BM25 (median 12 against 2) and are less often suspected false negatives (35% against 43%). Part of the 0.037 may be H1 or H2. L2 − L1 has no such imbalance.
-2. **One model and one dataset**, and H3 was formed on FiQA test results. FiQA cannot confirm it independently.
-3. **The contrast is diluted.** In 37% of rows L3 and L4 use the same document. Rows with very short positives were dropped.
-4. **The length gap belongs to our BM25 setting** (`b=0.4`). At `b=0.75` it nearly disappears ([P3_NEGATIVE_AUDIT.md](P3_NEGATIVE_AUDIT.md)).
-5. **Two complete seeds** describe training variation poorly. Seeds are not independent datasets.
+1. **BM25 rank and false negatives in L4 − L3.** L3's negatives rank lower (median 12 against 2) and are less often suspected false negatives (35% against 43%).
+2. **Semantic difficulty in every source comparison.** Random and BM25 negatives barely overlap in similarity, so they could not be matched.
+3. **Truncation.** Training cuts at 256 tokens, and the longer negatives mostly fill that window. Length and being cut off are not separated.
+4. **Selection.** Rows without a length match were dropped (13%). They have very short positives, where the original gap was largest.
+5. **Reused test set.** FiQA test was examined in Phase 2 and suggested H3. It supports the mechanism but does not confirm it independently.
+6. **One BM25 setting.** The length gap exists at `b=0.4` and nearly disappears at `b=0.75` ([P3_NEGATIVE_AUDIT.md](P3_NEGATIVE_AUDIT.md)).
 
-## Hardware and time
+## Time
 
-Mac mini, 32 GB unified memory, PyTorch MPS with no CPU fallback. Window: 17:58 to 23:58 on 2026-12-31.
+Eleven runs finished on 2026-12-31 and thirteen on 2027-01-01 between 07:23 and 09:00. Details and the cause of the earlier slowdown: [P3_HARDWARE_DIAGNOSTICS.md](P3_HARDWARE_DIAGNOSTICS.md).
 
-| Run | Training, min | Encoding, min |
-|---|---|---|
-| L1, L2, L3, L4 seed 0 | 9.7, 10.3, 9.5, 10.4 | 3.1 each |
-| L1 seed 1 | 9.6 | 3.3 |
-| L2 seed 1 | 15.1 | 6.8 |
-| L3, L4 seed 1 | 29.6, 52.7 | 5.8, 7.3 |
-| L1, L2, L3 seed 2 | 24.9, 27.2, 42.8 | 5.5, 5.7, 6.4 |
-
-- **Slowdown is why the phase is incomplete.** The first five runs took about 13 minutes each; the last six took 22 to 60. All runs had the same size and settings.
-- **Likely cause: memory shortage.** Swap use averaged 10.8 GB in the first full hour and 13 to 14 GB afterwards, peaking at 16.7 GB. macOS recorded no thermal or performance warning. The cause was not proven.
-- Peak MPS memory was 15 to 16 GB. Training took 4.0 hours and encoding 0.9 hours in total.
-
-## Continue
+## Reproduce
 
 ```bash
 export HF_HUB_OFFLINE=1
-bash experiments/p3_queue.sh experiments/p3/jobs.txt    # skips the 11 finished runs; runs BGE L4 seed 2, then MiniLM
-.venv/bin/python -m embedlab.p3_eval final              # only after all 24 runs: scores test once and applies the registered rule
+.venv/bin/python -m embedlab.p3_match build && .venv/bin/python -m embedlab.p3_match diagnose
+bash experiments/p3_queue.sh experiments/p3/jobs.txt      # 24 runs, about 4 hours with the GPU to itself
+.venv/bin/python -m embedlab.p3_validate                  # must report 0 problems
+.venv/bin/python -m embedlab.p3_eval final                # about 2 minutes, CPU
 .venv/bin/python -m embedlab.p3_plots final
 ```
 
-At the early speed the 13 remaining runs need about 2 hours: 13 minutes for BGE and roughly 9 minutes for each MiniLM run, the latter extrapolated from Phase 2. At the late speed it could take several times longer, so restart the machine or close large applications first.
-The queue skips finished runs by reading `logs/p3/`, which is local. On another machine all 24 runs start again.
-
-Machine-readable results: `experiments/p3/results_fiqa_dev.json` (seeds 0 and 1), `results_fiqa_dev_available_seeds.json` (three-seed comparisons), `dev/` (per run) and `experiments/training/p3_*.json` (training logs).
-To regenerate them: `.venv/bin/python -m embedlab.p3_eval dev` and `.venv/bin/python -m embedlab.p3_seeds`.
+Machine-readable, in `experiments/p3/`: `results_fiqa_final.json` (all numbers here, dev and test), `per_query_*_fiqa.npz`, `validation_fiqa.json`, `dev/`. Training logs: `experiments/training/p3_*.json`.

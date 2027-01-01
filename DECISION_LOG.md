@@ -136,3 +136,11 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 
 64. **Training is complete.** The 13 missing runs finished between 07:23 and 09:00 with unchanged settings, and all 24 pass `embedlab.p3_validate`. The scoring code, the H3 rule (items 57 and 58) and the configuration are unchanged since registration. Test is scored once, next.
 65. **The slowdown of 31 December came from another project using the same GPU**, not from the experiment. It affected speed only.
+
+## 2027-01-01 09:03, after test was scored once
+
+66. **H3: GO**, by the rule of item 58 as coded before training. Both models support it on test and dev.
+67. **Limits stated with the decision.** The clean comparison, L2−L1, is −0.009 for BGE, smaller than the 0.01 of item 58; the rule applies that threshold to the average with L4−L3, which is partly confounded. FiQA test also suggested H3 in Phase 2. GO therefore means "proceed to independent confirmation" and nothing more.
+68. **H1 and H2: CONDITIONAL GO.** L3−L1 is clearly negative on test in both models, but on dev only for BGE. The design does not separate the two.
+69. **Supplementary two- and three-seed dev files of items 60 to 62 were removed**, because the final file now covers all three seeds. They remain in the git history.
+70. **ANTIQUE is not started.** It waits for a research review, by instruction.
