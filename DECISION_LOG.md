@@ -167,3 +167,9 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 84. **Tie handling fixed in the evaluation code (2027-01-01 15:53, dev only, test still locked).** The scoring of MiniLM L2 seed 1 stopped at the self-check that compares our metrics with pytrec_eval. Two documents had the same hybrid score apart from float64 rounding; pytrec_eval stores single precision and breaks the tie by document id, and our code did not. Our code now does the same (`ranking.py`, `p2_eval.py`, one new test). The run was scored from its saved embeddings, without retraining. Dense scores and the equal-weight hybrid do not change in any of the 24 FiQA test runs. In a sample of Phase 2 runs, means at other fusion weights change by at most 0.0015. The published Phase 2 tables were not recomputed.
 85. **The GPU is shared with another project from 15:46**, with one planned pause between the MiniLM and BGE blocks. This changes run time, not settings.
 86. **Interruption (2027-01-01 18:16).** The Mac restarted after a hardware watchdog reset (macOS panic report; no cause given). Thirteen runs were finished and their files load correctly. BGE L2 seed 0 stopped early in training (last logged step 100 of 484) and is run again from the start with the same seed; no partial result is used. Nothing else is repeated and no setting changes.
+
+## 2027-01-01 22:17, ANTIQUE test scored once
+
+87. **Result of item 74: CONFIRMED.** L2−L1 on test is −0.0089 [−0.0121, −0.0056] for BGE and −0.0269 [−0.0330, −0.0214] for MiniLM; all seeds are negative in both. All 24 runs passed validation before the test labels were downloaded.
+88. **Size.** MiniLM reaches −0.01, BGE does not. The checks of item 76 agree in sign, and all their intervals exclude zero. H3 stays GO. Length is not called the primary cause.
+89. **Source effect at matched length (L3−L1) is clear only for BGE on ANTIQUE.** For MiniLM it is −0.013 [−0.030, +0.003] on test and positive on dev.

@@ -9,11 +9,12 @@ BM25 negatives damage dense retrieval: false negatives, difficulty or document l
 - Filtering them with a reranker recovers part of the loss and never clearly beats random negatives.
 - BM25 negatives win under equal-weight fusion only for BGE on FiQA. That reversal did not replicate.
 - On FiQA the damage falls mostly on long relevant documents, and BM25 negatives are unusually long there. This was a post hoc finding; Phase 3 tests it.
-- **Phase 3, a controlled test on FiQA (24 runs, two models):** negatives longer than the positives lower dense nDCG@10, by 0.021 for BGE and 0.035 for MiniLM, mostly on long relevant documents. BM25 negatives also hurt when lengths match. This still needs confirmation on another dataset.
+- **Phase 3, a controlled test on FiQA (24 runs, two models):** negatives longer than the positives lower dense nDCG@10, by 0.021 for BGE and 0.035 for MiniLM, mostly on long relevant documents. BM25 negatives also hurt when lengths match.
+- **Independent test on ANTIQUE (24 runs): the length effect is confirmed.** Longer random negatives lower dense nDCG@10 by 0.009 for BGE and 0.027 for MiniLM. At matched length, BM25 negatives clearly hurt only BGE there.
 
 **Reports**
 
-- Phase 3: [results](reports/P3_RESULTS.md), [length mechanism](reports/P3_LENGTH_MECHANISM.md), [matching](reports/P3_MATCHING_DIAGNOSTICS.md), [negative audit](reports/P3_NEGATIVE_AUDIT.md),
+- Phase 3: [results](reports/P3_RESULTS.md), [ANTIQUE confirmation](reports/P3_ANTIQUE_RESULTS.md), [length mechanism](reports/P3_LENGTH_MECHANISM.md), [matching](reports/P3_MATCHING_DIAGNOSTICS.md), [negative audit](reports/P3_NEGATIVE_AUDIT.md),
   [literature](reports/P3_LITERATURE_REVIEW.md), [external dataset](reports/P3_EXTERNAL_DATASET_AUDIT.md), [hardware](reports/P3_HARDWARE_DIAGNOSTICS.md), [next steps](reports/P3_NEXT_PHASE.md)
 - Phase 2: [results](reports/P2_RESULTS.md), [fusion](reports/P2_FUSION_SENSITIVITY.md), [mechanism](reports/P2_MECHANISM_ANALYSIS.md),
   [negative audit](reports/P2_NEGATIVE_AUDIT.md), [literature](reports/P2_LITERATURE_REVIEW.md), [next steps](reports/P2_NEXT_PHASE.md)
