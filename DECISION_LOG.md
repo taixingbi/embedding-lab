@@ -176,7 +176,7 @@ Naming: in Phase 2, E3 means **filtered BM25 negatives** (the pilot's E2f). The 
 
 # Phase 4: difficulty against false-negative risk
 
-## 2027-01-01 22:45, registered before any Phase 4 reranker scoring, matched row or training run
+## 2027-01-01 22:22, registered before any Phase 4 reranker scoring, matched row or training run
 
 90. **Naming.** Items 71–89 call the ANTIQUE experiment "Phase 4". By instruction that name now belongs to this experiment, and ANTIQUE is the confirmation step of Phase 3. Earlier text is left as written.
 91. **Question.** At matched visible length, does dense retrieval lose quality because negatives are difficult (H2), because they are likely to be unlabelled positives (H1), or both?
