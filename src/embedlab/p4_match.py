@@ -70,17 +70,19 @@ def low(s, p):
 def score(ds, limit=None):
     """Hard band first, in steps until a row has both risk levels; the other bands only for such rows. Stops early after `limit` minutes and keeps what it has."""
     from .p2_negatives import Judge
-    J, R, t = Judge(ds), load_pool(ds), time.time(); J([(x["qid"], x["pos"]) for x in R]); g = lambda x, d: J.cache.get(f"{x['qid']}|{d}"); a, b = P4["positive_logit"]; R = [x for x in R if a <= g(x, x["pos"]) <= b]
-    R = [R[i] for i in np.random.default_rng(C["seed"]).permutation(len(R))]; limit = float(limit or 1e9) * 60; n = 0; step = P4["score_step"]
+    J, R, t = Judge(ds), load_pool(ds), time.time(); J([(x["qid"], x["pos"]) for x in R]); g = lambda x, d: J.cache.get(f"{x['qid']}|{d}"); (a, b), (a2, b2) = P4["positive_logit"], P4["extension"]["positive_logit"]; inside = lambda x: a <= g(x, x["pos"]) <= b; M = [x for x in R if inside(x)]; E = [x for x in R if not inside(x) and a2 <= g(x, x["pos"]) <= b2]
+    R = [M[i] for i in np.random.default_rng(C["seed"]).permutation(len(M))]; main = len(R); R += [E[i] for i in np.random.default_rng(C["seed"] + 1).permutation(len(E))]; limit = float(limit or 1e9) * 60; n = 0; step = P4["score_step"]
     def has(x, band, ok):
         return any((s := g(x, d[0])) is not None and ok(s, g(x, x["pos"])) for d in x[band])
     def rounds(part, band, done):
         for i in range(0, C[band], step[band]):
             part_open = [x for x in part if not done(x)]; J([(x["qid"], d[0]) for x in part_open for d in x[band][i:i + step[band]]])
         return [x for x in part if done(x)]
-    for k in range(0, len(R), 500):
-        part = R[k:k + 500]; keep = rounds(part, "hard", lambda x: has(x, "hard", low) and has(x, "hard", lambda s, p: s >= p)); keep = rounds(keep, "very_hard", lambda x: has(x, "very_hard", low))
-        J([(x["qid"], d[0]) for x in keep for b in ("easy", "medium") for d in x[b]]); n += len(keep); print(f"SCORED {k + len(part)} of {len(R)} rows, {n} can fill every arm, {time.time() - t:.0f}s", flush=True)
+    starts = [*range(0, main, 500), *range(main, len(R), 250)]
+    for k, end in zip(starts, [*starts[1:], len(R)]):
+        if k >= main and n >= P4["extension"]["target_rows"]: print("TARGET reached"); break
+        part = R[k:end]; keep = rounds(part, "hard", lambda x: has(x, "hard", low) and has(x, "hard", lambda s, p: s >= p)); keep = rounds(keep, "very_hard", lambda x: has(x, "very_hard", low))
+        J([(x["qid"], d[0]) for x in keep for b in ("easy", "medium") for d in x[b]]); n += len(keep); print(f"SCORED {k + len(part)} of {main} planned rows (+{len(R) - main} in reserve), {n} can fill every arm, {time.time() - t:.0f}s", flush=True)
         if time.time() - t > limit: print("LIMIT"); break
 
 
@@ -101,7 +103,7 @@ def build(ds):
     core = [a for a in ARMS if a in P4["core"]]; mid = {b: sum(v) / 2 for b, v in B.items()}; tol = np.log(1 + P4["length_tolerance"])
     for x in R:
         g = lambda d: J.get(f"{x['qid']}|{d}"); p = g(x["pos"])
-        if p is None or not P4["positive_logit"][0] <= p <= P4["positive_logit"][1] or all(g(d[0]) is None for d in x["hard"][:P4["score_step"]["hard"]]): continue
+        if p is None or not P4["extension"]["positive_logit"][0] <= p <= P4["extension"]["positive_logit"][1] or all(g(d[0]) is None for d in x["hard"][:P4["score_step"]["hard"]]): continue
         seen_rows += 1; L = None; cand = {}
         for a in ARMS:
             b, risk = P4["arms"][a]; cand[a] = [d for d in x[b] if g(d[0]) is not None and (low(g(d[0]), p) if risk == "low" else g(d[0]) >= p)]

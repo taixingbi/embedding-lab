@@ -24,6 +24,7 @@ seeds: [0, 1, 2]
 length_tolerance: 0.20         # visible tokens (cut at 256) relative to the row's positive
 candidates: {hard: 12, very_hard: 8, medium: 2, easy: 1, bm25_depth: 1000, seed: 41}
 positive_logit: [-6, 1]        # only rows whose positive has this reranker score: outside it, one of the two risk levels is almost never available
+extension: {positive_logit: [-7.5, 2], target_rows: 2700}   # item 107: used only if the range above gives too few rows; stops at the target
 score_step: {hard: 4, very_hard: 4}   # candidates are scored in steps, in random order, until the row has what it needs
 passes: {min_steps: 180}       # smallest number of passes over the matched rows that gives this many steps; the same for every arm
 no_go_min_steps: 300           # with fewer steps, a missing effect counts as INCONCLUSIVE, not NO-GO
