@@ -11,9 +11,12 @@ BM25 negatives damage dense retrieval: false negatives, difficulty or document l
 - On FiQA the damage falls mostly on long relevant documents, and BM25 negatives are unusually long there. This was a post hoc finding; Phase 3 tests it.
 - **Phase 3, a controlled test on FiQA (24 runs, two models):** negatives longer than the positives lower dense nDCG@10, by 0.021 for BGE and 0.035 for MiniLM, mostly on long relevant documents. BM25 negatives also hurt when lengths match.
 - **Independent test on ANTIQUE (24 runs): the length effect is confirmed.** Longer random negatives lower dense nDCG@10 by 0.009 for BGE and 0.027 for MiniLM. At matched length, BM25 negatives clearly hurt only BGE there.
+- **Phase 4, difficulty against estimated false-negative risk at matched length (FiQA, 30 runs):** very hard negatives lower dense nDCG@10 by about 0.02 for MiniLM, with no clear effect for BGE. Higher estimated risk at equal difficulty has no clear effect in either model. Risk is a model's estimate, not a human label.
 
 **Reports**
 
+- Phase 4: [results](reports/P4_RESULTS.md), [mechanism](reports/P4_MECHANISM_ANALYSIS.md), [difficulty audit](reports/P4_DIFFICULTY_AUDIT.md), [false negatives](reports/P4_FALSE_NEGATIVE_ANALYSIS.md), [matching](reports/P4_MATCHING_DIAGNOSTICS.md),
+  [literature](reports/P4_LITERATURE_REVIEW.md), [next steps](reports/P4_NEXT_PHASE.md)
 - Phase 3: [results](reports/P3_RESULTS.md), [ANTIQUE confirmation](reports/P3_ANTIQUE_RESULTS.md), [length mechanism](reports/P3_LENGTH_MECHANISM.md), [matching](reports/P3_MATCHING_DIAGNOSTICS.md), [negative audit](reports/P3_NEGATIVE_AUDIT.md),
   [literature](reports/P3_LITERATURE_REVIEW.md), [external dataset](reports/P3_EXTERNAL_DATASET_AUDIT.md), [hardware](reports/P3_HARDWARE_DIAGNOSTICS.md), [next steps](reports/P3_NEXT_PHASE.md)
 - Phase 2: [results](reports/P2_RESULTS.md), [fusion](reports/P2_FUSION_SENSITIVITY.md), [mechanism](reports/P2_MECHANISM_ANALYSIS.md),
@@ -59,11 +62,13 @@ Phase 2 commands are at the end of [reports/P2_RESULTS.md](reports/P2_RESULTS.md
 
 Phase 3 commands are at the end of [reports/P3_RESULTS.md](reports/P3_RESULTS.md#reproduce); its training jobs are in `experiments/p3/jobs.txt`.
 
+Phase 4 commands are at the end of [reports/P4_RESULTS.md](reports/P4_RESULTS.md#reproduce); its training jobs are in `experiments/p4/jobs.txt`.
+
 ## Layout
 
 | Path | Contents |
 |---|---|
-| `configs/pilot.yaml`, `configs/p2.yaml`, `configs/p3.yaml` | Frozen settings for each phase |
+| `configs/pilot.yaml`, `configs/p2.yaml`, `configs/p3.yaml`, `configs/p4.yaml` | Frozen settings for each phase |
 | `src/embedlab/` | Library and command-line modules |
 | `experiments/` | Machine-readable results, per-query metrics, training logs |
 | `reports/` | Written reports |

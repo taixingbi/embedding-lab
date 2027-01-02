@@ -6,14 +6,14 @@ from .p3_plots import LABEL
 from .p4 import OUT, P4, ROOT
 
 FIG = ROOT / "reports/figures"; BANDS = list(P4["bands"]); BAND = dict(zip(BANDS, ("Easy", "Medium", "Hard", "Very hard")))
-CON = {"D2-D1": "Medium minus easy\n(D2 − D1)", "D3-D1": "Hard minus easy\n(D3 − D1)", "D4-D1": "Very hard minus easy\n(D4 − D1)", "D5-D3": "Higher minus low risk, hard\n(D5 − D3)"}
+CON = {"D2-D1": "Medium minus easy\n(D2 − D1)", "D3-D1": "Hard minus easy\n(D3 − D1)", "D4-D1": "Very hard minus easy\n(D4 − D1)", "D4-D3": "Very hard minus hard\n(D4 − D3)", "D5-D3": "Higher minus low risk, hard\n(D5 − D3)"}
 ARM = {"D1": "Easy", "D2": "Medium", "D3": "Hard", "D4": "Very\nhard", "D5": "Hard,\nhigher risk"}
 
 
 def finish(fig, ax, title, path, ncol=2):
     for x, k in ax:
         x.grid(axis=k, color=GRID, lw=.8); x.set_axisbelow(True); x.spines["bottom"].set_visible(False)
-        x.legend(loc="lower left", bbox_to_anchor=(-.01, .995), ncol=ncol, frameon=False, labelcolor=SOFT, handletextpad=.3, fontsize=9)
+        x.legend(loc="lower left", bbox_to_anchor=(-.01, .995), ncol=ncol, frameon=False, labelcolor=SOFT, handletextpad=.6, fontsize=9)
     fig.suptitle(title, x=.015, y=.985, ha="left", fontsize=13, fontweight="medium", color=INK); fig.tight_layout(rect=(0, 0, 1, .99)); fig.savefig(path, dpi=170, facecolor="white"); plt.close(fig)
 
 
@@ -27,12 +27,12 @@ def audit():
 
 
 def results(r, title, path):
-    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 4.7), gridspec_kw={"width_ratios": [1, 1.05]})
+    fig, (a, b) = plt.subplots(1, 2, figsize=(11, 5.2), gridspec_kw={"width_ratios": [1, 1.05]})
     for j, (s, lab, col) in enumerate((("dense", "Dense", "#257de0"), ("equal_rrf", "Equal-weight hybrid", "#f47230"))):
         for i, e in enumerate(CON):
             d = r["effects"][s]["ndcg@10"][e]; y = -i - (j - .5) * .26
             a.plot([d["lo"], d["hi"]], [y, y], color=col, lw=2, solid_capstyle="round"); a.plot(d["delta"], y, "o", ms=8, color=col, mec="white", mew=1.5, label=None if i else lab)
-    a.axvline(0, color=AXIS, lw=1); a.set_yticks([-i for i in range(4)], list(CON.values())); a.set_xlabel("nDCG@10 difference, 95% interval"); a.set_title("Contrasts", loc="left", fontsize=11, fontweight="medium", pad=26)
+    a.axvline(0, color=AXIS, lw=1); a.xaxis.set_major_locator(plt.MaxNLocator(5)); a.set_yticks([-i for i in range(len(CON))], list(CON.values())); a.set_xlabel("nDCG@10 difference, 95% interval"); a.set_title("Contrasts", loc="left", fontsize=11, fontweight="medium", pad=26)
     T = r["table"]["dense"]
     for i, k in enumerate(ARM):
         for s in T[k]["seed_ndcg@10"]: b.plot(i, s, "o", ms=6, color="#257de0", alpha=.35, mec="none", label=None)
