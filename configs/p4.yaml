@@ -22,6 +22,11 @@ core: [D1, D2, D3, D4, D5]
 lr: "1e-5"
 seeds: [0, 1, 2]
 length_tolerance: 0.20         # visible tokens (cut at 256) relative to the row's positive
-candidates: {hard: 5, very_hard: 3, medium: 2, easy: 1, bm25_depth: 1000, seed: 41}
-balance: {max_length_smd: 0.1, max_difficulty_smd: 0.1, min_rows: 4000}   # length: every arm pair; difficulty: D5-D3
+candidates: {hard: 12, very_hard: 8, medium: 2, easy: 1, bm25_depth: 1000, seed: 41}
+positive_logit: [-6, 1]        # only rows whose positive has this reranker score: outside it, one of the two risk levels is almost never available
+score_step: {hard: 4, very_hard: 4}   # candidates are scored in steps, in random order, until the row has what it needs
+passes: {min_steps: 180}       # smallest number of passes over the matched rows that gives this many steps; the same for every arm
+no_go_min_steps: 300           # with fewer steps, a missing effect counts as INCONCLUSIVE, not NO-GO
+risk_agreement: 0.20           # H1 GO also needs the second cross-encoder to put this much more of D5 than of D3 at or above the positive
+balance: {max_length_smd: 0.1, max_difficulty_smd: 0.1, min_rows: 2500}   # length: every arm pair; difficulty: D5-D3
 meaningful: 0.01

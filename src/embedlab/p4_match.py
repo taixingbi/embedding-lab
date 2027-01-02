@@ -8,7 +8,7 @@ from .data import *
 from .p2 import P2, rows_of as p2_rows, tag as p2_tag
 from .p3_audit import MAXLEN, dist, spearman, token_lengths
 from .p3_match import overlap, smd
-from .p4 import OUT, P4, rows_of, triples
+from .p4 import OUT, P4, passes, rows_of, triples
 
 B, ARMS, C = P4["bands"], tuple(P4["arms"]), P4["candidates"]
 
@@ -50,6 +50,7 @@ def pool(ds):
             lex = sorted((x for x in j if S.ids[x] in bm), key=lambda x: -bm[S.ids[x]])[: n - n // 3 if b in ("hard", "very_hard") else 0]
             rest = rng.permutation(np.setdiff1d(j, lex))
             pick = [x for x in [*lex, *rest[: n + 5]] if S.ids[x] not in known and text[x] and text[x] not in bad][:n]
+            pick = [pick[k] for k in rng.permutation(len(pick))]     # scoring order does not depend on the source
             rec[b] = [[S.ids[x], round(float(v[x]), 4), int(S.seen[x]), round(float(bm.get(S.ids[x], 0.)), 3)] for x in pick]
         out.append(rec)
     (RUNS / "p4").mkdir(parents=True, exist_ok=True); (RUNS / "p4" / f"pool_{ds}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in out)); OUT.mkdir(parents=True, exist_ok=True)
@@ -67,13 +68,19 @@ def low(s, p):
 
 
 def score(ds, limit=None):
-    """Hard band first; the other bands only for rows that can supply both risk levels. Stops early after `limit` minutes and keeps what it has."""
+    """Hard band first, in steps until a row has both risk levels; the other bands only for such rows. Stops early after `limit` minutes and keeps what it has."""
     from .p2_negatives import Judge
-    J, R, t = Judge(ds), load_pool(ds), time.time(); R = [R[i] for i in np.random.default_rng(C["seed"]).permutation(len(R))]; limit = float(limit or 1e9) * 60; n = 0
+    J, R, t = Judge(ds), load_pool(ds), time.time(); J([(x["qid"], x["pos"]) for x in R]); g = lambda x, d: J.cache.get(f"{x['qid']}|{d}"); a, b = P4["positive_logit"]; R = [x for x in R if a <= g(x, x["pos"]) <= b]
+    R = [R[i] for i in np.random.default_rng(C["seed"]).permutation(len(R))]; limit = float(limit or 1e9) * 60; n = 0; step = P4["score_step"]
+    def has(x, band, ok):
+        return any((s := g(x, d[0])) is not None and ok(s, g(x, x["pos"])) for d in x[band])
+    def rounds(part, band, done):
+        for i in range(0, C[band], step[band]):
+            part_open = [x for x in part if not done(x)]; J([(x["qid"], d[0]) for x in part_open for d in x[band][i:i + step[band]]])
+        return [x for x in part if done(x)]
     for k in range(0, len(R), 500):
-        part = R[k:k + 500]; J([(x["qid"], x["pos"]) for x in part] + [(x["qid"], d[0]) for x in part for d in x["hard"]]); g = lambda x, d: J.cache[f"{x['qid']}|{d}"]
-        keep = [x for x in part if any(g(x, d[0]) >= g(x, x["pos"]) for d in x["hard"]) and any(low(g(x, d[0]), g(x, x["pos"])) for d in x["hard"])]
-        J([(x["qid"], d[0]) for x in keep for b in ("easy", "medium", "very_hard") for d in x[b]]); n += len(keep); print(f"SCORED {k + len(part)} of {len(R)} rows, {n} with both risk levels, {time.time() - t:.0f}s", flush=True)
+        part = R[k:k + 500]; keep = rounds(part, "hard", lambda x: has(x, "hard", low) and has(x, "hard", lambda s, p: s >= p)); keep = rounds(keep, "very_hard", lambda x: has(x, "very_hard", low))
+        J([(x["qid"], d[0]) for x in keep for b in ("easy", "medium") for d in x[b]]); n += len(keep); print(f"SCORED {k + len(part)} of {len(R)} rows, {n} can fill every arm, {time.time() - t:.0f}s", flush=True)
         if time.time() - t > limit: print("LIMIT"); break
 
 
@@ -94,7 +101,7 @@ def build(ds):
     core = [a for a in ARMS if a in P4["core"]]; mid = {b: sum(v) / 2 for b, v in B.items()}; tol = np.log(1 + P4["length_tolerance"])
     for x in R:
         g = lambda d: J.get(f"{x['qid']}|{d}"); p = g(x["pos"])
-        if p is None or any(g(d[0]) is None for d in x["hard"]): continue
+        if p is None or not P4["positive_logit"][0] <= p <= P4["positive_logit"][1] or all(g(d[0]) is None for d in x["hard"][:P4["score_step"]["hard"]]): continue
         seen_rows += 1; L = None; cand = {}
         for a in ARMS:
             b, risk = P4["arms"][a]; cand[a] = [d for d in x[b] if g(d[0]) is not None and (low(g(d[0]), p) if risk == "low" else g(d[0]) >= p)]
@@ -106,7 +113,7 @@ def build(ds):
         sel = {"D1": near("D1"), "D2": near("D2"), "D3": d3, "D4": near("D4"), "D5": d5} | ({"D6": near("D6")} if cand["D6"] else {})
         out.append({"row": x["row"], "qid": x["qid"], "pos": x["pos"], **{a: d[0] for a, d in sel.items()}})
     (PROC / triples(ds)).write_text("".join(json.dumps(r) + "\n" for r in out))
-    rec = {"dataset": ds, "rows_total": len(p2_rows(ds)), "rows_with_all_bands": len(R), "rows_scored": seen_rows, "kept_rows": len(out), "kept_queries": len({r["qid"] for r in out}), "queries_total": len({r["qid"] for r in p2_rows(ds)}), "steps": len(out) // 32,
+    rec = {"dataset": ds, "rows_total": len(p2_rows(ds)), "rows_with_all_bands": len(R), "rows_scored": seen_rows, "kept_rows": len(out), "kept_queries": len({r["qid"] for r in out}), "queries_total": len({r["qid"] for r in p2_rows(ds)}), "passes": passes(len(out)), "steps": len(out) // 32 * passes(len(out)),
            "rows_with_D6": sum("D6" in r for r in out), "dropped_because_missing": dict(sorted(why.items(), key=lambda z: -z[1])[:12])}
     (OUT / f"matching_{ds}.json").write_text(json.dumps(rec, indent=1)); print(json.dumps(rec))
 
@@ -126,7 +133,7 @@ def diagnose(ds):
     ps = [("D2", "D1"), ("D3", "D2"), ("D4", "D3"), ("D4", "D1"), ("D5", "D3"), ("D1", "pos"), ("D3", "pos"), ("D5", "pos"), ("D4", "original_bm25")] + ([("D6", "D4")] if "D6" in arms else []); clean = lambda a, b, x: (F[a][x][~np.isnan(F[a][x])], F[b][x][~np.isnan(F[b][x])])
     bal = {f"{a}-{b}": {x: {"smd": round(smd(*clean(a, b, x)), 3), "overlap": round(overlap(*clean(a, b, x)), 3)} for x in F[a]} for a, b in ps}; G = P4["balance"]; core = P4["core"]
     Ls = {f"{a}-{b}": round(smd(F[a]["log_tokens_seen"], F[b]["log_tokens_seen"]), 3) for i, a in enumerate(core) for b in core[:i]}
-    gate = {"length_smd": Ls, "difficulty_smd_D5-D3": bal["D5-D3"]["difficulty"]["smd"], "rows": len(R)}; gate["H2_length_ok"] = all(abs(v) <= G["max_length_smd"] for k, v in Ls.items() if "D5" not in k); gate["H1_ok"] = abs(Ls["D5-D3"]) <= G["max_length_smd"] and abs(gate["difficulty_smd_D5-D3"]) <= G["max_difficulty_smd"]; gate["rows_ok"] = len(R) >= G["min_rows"]
+    ag = json.loads((OUT / f"agreement_{ds}.json").read_text())["at_or_above_positive"]; gate = {"length_smd": Ls, "steps": len(R) // 32 * passes(len(R)), "second_model_risk_gap_D5-D3": round(ag["D5"]["second"] - ag["D3"]["second"], 3), "difficulty_smd_D5-D3": bal["D5-D3"]["difficulty"]["smd"], "rows": len(R)}; gate["H2_length_ok"] = all(abs(v) <= G["max_length_smd"] for k, v in Ls.items() if "D5" not in k); gate["H1_ok"] = abs(Ls["D5-D3"]) <= G["max_length_smd"] and abs(gate["difficulty_smd_D5-D3"]) <= G["max_difficulty_smd"]; gate["rows_ok"] = len(R) >= G["min_rows"]; gate["risk_agrees"] = gate["second_model_risk_gap_D5-D3"] >= P4["risk_agreement"]
     (OUT / f"balance_{ds}.json").write_text(json.dumps({"dataset": ds, "rows": len(R), "gate": gate, "arms": A, "balance": bal}, indent=1)); print(json.dumps(gate))
     for a, v in A.items(): print(a, "diff", v["difficulty"]["p50"], "seen", v["tokens_seen"]["p50"], "rr", v["reranker"]["p50"], "sfn", v["suspected_false_negative"], "p>.5", v["reranker_prob_over_half"], "terms", v["query_terms_in_doc"]["p50"], "bm1000", v["in_bm25_top1000"], "distinct", v["distinct_docs"], "known", v["known_positive"])
     for k, v in bal.items(): print(k, {x: y["smd"] for x, y in v.items()})

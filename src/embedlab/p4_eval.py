@@ -72,13 +72,13 @@ same = lambda c: all(x < 0 for x in c["per_seed"]) or all(x > 0 for x in c["per_
 
 def decide(R, gate):
     """R: {model: {"pairs": {pair: corrected interval}, "D5-D3": interval}} on dense test nDCG@10. Three seeds per model are required to count."""
-    k = P4["meaningful"]; full = {m: r for m, r in R.items() if len(r["D5-D3"]["per_seed"]) == len(P4["seeds"])}; every = len(full) == len(P4["models"])
+    k = P4["meaningful"]; long = gate.get("steps", 0) >= P4["no_go_min_steps"]; full = {m: r for m, r in R.items() if len(r["D5-D3"]["per_seed"]) == len(P4["seeds"])}; every = len(full) == len(P4["models"])
     rel = {m: {p: int(np.sign(c["delta"])) for p, c in r["pairs"].items() if clear(c) and same(c) and abs(c["delta"]) >= k} for m, r in full.items()}
     both = every and any(all(rel[m].get(p) == s for m in rel) for p, s in next(iter(rel.values())).items())
     flat = every and all(-k < c["lo"] and c["hi"] < k for r in full.values() for c in r["pairs"].values())
-    h2 = "INCONCLUSIVE" if not (gate["H2_length_ok"] and gate["rows_ok"]) else "GO" if both else "CONDITIONAL GO" if any(rel.values()) else "NO-GO" if flat else "INCONCLUSIVE"
+    h2 = "INCONCLUSIVE" if not (gate["H2_length_ok"] and gate["rows_ok"]) else "GO" if both else "CONDITIONAL GO" if any(rel.values()) else "NO-GO" if flat and long else "INCONCLUSIVE"
     sup = {m: r["D5-D3"]["hi"] < 0 and same(r["D5-D3"]) for m, r in full.items()}
-    h1 = "INCONCLUSIVE" if not (gate["H1_ok"] and gate["rows_ok"]) else "GO" if every and all(sup.values()) and any(r["D5-D3"]["delta"] <= -k for r in full.values()) else "CONDITIONAL GO" if any(sup.values()) else "NO-GO" if every and all(r["D5-D3"]["lo"] > -k for r in full.values()) else "INCONCLUSIVE"
+    h1 = "INCONCLUSIVE" if not (gate["H1_ok"] and gate["rows_ok"]) else "GO" if gate["risk_agrees"] and every and all(sup.values()) and any(r["D5-D3"]["delta"] <= -k for r in full.values()) else "CONDITIONAL GO" if any(sup.values()) else "NO-GO" if long and every and all(r["D5-D3"]["lo"] > -k for r in full.values()) else "INCONCLUSIVE"
     return {"H1": h1, "H2": h2, "H1_supports": sup, "H2_clear_pairs": rel, "models_with_three_seeds": list(full)}
 
 

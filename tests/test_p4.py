@@ -1,7 +1,7 @@
 import json
 import numpy as np, pytest
 from embedlab.data import PROC, load_qrels
-from embedlab.p4 import P4, triples
+from embedlab.p4 import P4, passes, triples
 from embedlab.p4_eval import EFFECTS, LOW, MID, PAIRS, contrast, decide
 from embedlab.p4_match import low
 
@@ -9,7 +9,7 @@ from embedlab.p4_match import low
 def iv(d, h=.004, seeds=3): return {"delta": d, "lo": d - h, "hi": d + h, "per_seed": [d] * seeds}
 
 
-OK = {"H2_length_ok": True, "H1_ok": True, "rows_ok": True}
+OK = {"H2_length_ok": True, "H1_ok": True, "rows_ok": True, "risk_agrees": True, "steps": 384}
 
 
 def case(pair, risk, **k): return {"pairs": {p: iv(pair if p == "D4-D1" else 0, **k) for p in PAIRS}, "D5-D3": iv(risk, **k)}
@@ -25,6 +25,13 @@ def test_decisions():
     r = decide({"bge": case(-.03, -.02)}, OK); assert (r["H1"], r["H2"]) == ("CONDITIONAL GO", "CONDITIONAL GO")   # one model is never enough for GO
     r = decide({"bge": case(-.03, -.02, seeds=1), "minilm": case(-.03, -.02, seeds=1)}, OK); assert (r["H1"], r["H2"]) == ("INCONCLUSIVE", "INCONCLUSIVE")
     r = decide({m: case(-.03, -.02) for m in ("bge", "minilm")}, OK | {"H1_ok": False, "H2_length_ok": False}); assert (r["H1"], r["H2"]) == ("INCONCLUSIVE", "INCONCLUSIVE")
+
+    r = decide({m: case(-.03, -.02) for m in ("bge", "minilm")}, OK | {"risk_agrees": False}); assert (r["H1"], r["H2"]) == ("CONDITIONAL GO", "GO")      # risk estimates that a second model does not share
+    r = decide({m: case(0, 0) for m in ("bge", "minilm")}, OK | {"steps": 190}); assert (r["H1"], r["H2"]) == ("INCONCLUSIVE", "INCONCLUSIVE")        # short training cannot show absence
+
+
+def test_passes():
+    assert [passes(n) for n in (2500, 3000, 5750, 5760, 12000)] == [3, 2, 2, 1, 1]
 
 
 def test_trend_is_a_slope():
