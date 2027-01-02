@@ -1,0 +1,25 @@
+{
+ "dataset": "fiqa",
+ "rows_total": 14131,
+ "rows_with_all_bands": 12230,
+ "rows_scored": 9270,
+ "kept_rows": 2629,
+ "kept_queries": 1775,
+ "queries_total": 5498,
+ "passes": 3,
+ "steps": 246,
+ "rows_with_D6": 2109,
+ "dropped_because_missing": {
+  "D1+D2+D4+D5": 3701,
+  "D1+D2+D4": 1447,
+  "D1+D2+D5": 1336,
+  "D1+D2+D3+D4": 135,
+  "D1+D5": 7,
+  "D1": 6,
+  "D1+D2+D3+D4+D5": 3,
+  "D1+D4": 3,
+  "D1+D2+D3": 1,
+  "D2": 1,
+  "D1+D2": 1
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "dataset": "fiqa",
+ "rows": 2629,
+ "second_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+ "spearman_of_margins": 0.708,
+ "at_or_above_positive": {
+  "D1": {
+   "reranker": 0.0,
+   "second": 0.002
+  },
+  "D2": {
+   "reranker": 0.0,
+   "second": 0.019
+  },
+  "D3": {
+   "reranker": 0.0,
+   "second": 0.345
+  },
+  "D4": {
+   "reranker": 0.0,
+   "second": 0.447
+  },
+  "D5": {
+   "reranker": 1.0,
+   "second": 0.635
+  }
+ },
+ "both_margins_spearman_by_arm": {
+  "D1": 0.566,
+  "D2": 0.535,
+  "D3": 0.389,
+  "D4": 0.348,
+  "D5": 0.26
+ }
+}

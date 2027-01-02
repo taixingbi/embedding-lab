@@ -3,7 +3,7 @@ import numpy as np, pytest
 from embedlab.data import PROC, load_qrels
 from embedlab.p4 import P4, passes, triples
 from embedlab.p4_eval import EFFECTS, LOW, MID, PAIRS, contrast, decide
-from embedlab.p4_match import low
+from embedlab.p4_match import balanced, low
 
 
 def iv(d, h=.004, seeds=3): return {"delta": d, "lo": d - h, "hi": d + h, "per_seed": [d] * seeds}
@@ -12,7 +12,7 @@ def iv(d, h=.004, seeds=3): return {"delta": d, "lo": d - h, "hi": d + h, "per_s
 OK = {"H2_length_ok": True, "H1_ok": True, "rows_ok": True, "risk_agrees": True, "steps": 384}
 
 
-def case(pair, risk, **k): return {"pairs": {p: iv(pair if p == "D4-D1" else 0, **k) for p in PAIRS}, "D5-D3": iv(risk, **k)}
+def case(pair, risk, harder=None, **k): return {"pairs": {p: iv(pair if p == "D4-D1" else 0, **k) for p in PAIRS}, "D5-D3": iv(risk, **k), "D4-D5": iv(pair if harder is None else harder, **k)}
 
 
 def test_decisions():
@@ -28,6 +28,13 @@ def test_decisions():
 
     r = decide({m: case(-.03, -.02) for m in ("bge", "minilm")}, OK | {"risk_agrees": False}); assert (r["H1"], r["H2"]) == ("CONDITIONAL GO", "GO")      # risk estimates that a second model does not share
     r = decide({m: case(0, 0) for m in ("bge", "minilm")}, OK | {"steps": 190}); assert (r["H1"], r["H2"]) == ("INCONCLUSIVE", "INCONCLUSIVE")        # short training cannot show absence
+
+    assert both(case(-.03, 0, harder=0), case(-.03, 0, harder=0))["H2"] == "CONDITIONAL GO"      # difficulty effect that higher risk at lower difficulty matches
+
+
+def test_balanced_pairs():
+    r = np.random.default_rng(0); P = [[(("a", x), ("b", y)) for x in r.normal(0, 1, 4) for y in r.normal(.3, 1, 4)] for _ in range(400)]; g = lambda a, b: abs(a[1] - b[1]); f = lambda d: (d[1],)
+    s = balanced(P, g, f); assert len(s) == 400 and abs(np.mean([b[1] - a[1] for a, b in s])) < .03
 
 
 def test_passes():

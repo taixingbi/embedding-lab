@@ -14,7 +14,7 @@ from .ranking import METRICS
 
 W = P2["fusion"]["weights"]; MID = {a: sum(P4["bands"][b]) / 2 for a, (b, _) in P4["arms"].items()}; LOW = ("D1", "D2", "D3", "D4"); PAIRS = [f"{b}-{a}" for a, b in itertools.combinations(LOW, 2)]
 _x = np.array([MID[a] for a in LOW]); TREND = dict(zip(LOW, ((_x - _x.mean()) / ((_x - _x.mean()) ** 2).sum()).tolist()))   # least-squares slope per unit of difficulty
-EFFECTS = {p: {p[:2]: 1, p[3:]: -1} for p in (*PAIRS, "D5-D3")} | {"trend": TREND}
+EFFECTS = {p: {p[:2]: 1, p[3:]: -1} for p in (*PAIRS, "D5-D3", "D4-D5")} | {"trend": TREND}
 EXTRA = {"D6-D4": {"D6": 1, "D4": -1}, "D6-D5": {"D6": 1, "D5": -1}, "risk x difficulty": {"D6": 1, "D4": -1, "D5": -1, "D3": 1}}
 
 
@@ -74,7 +74,9 @@ def decide(R, gate):
     """R: {model: {"pairs": {pair: corrected interval}, "D5-D3": interval}} on dense test nDCG@10. Three seeds per model are required to count."""
     k = P4["meaningful"]; long = gate.get("steps", 0) >= P4["no_go_min_steps"]; full = {m: r for m, r in R.items() if len(r["D5-D3"]["per_seed"]) == len(P4["seeds"])}; every = len(full) == len(P4["models"])
     rel = {m: {p: int(np.sign(c["delta"])) for p, c in r["pairs"].items() if clear(c) and same(c) and abs(c["delta"]) >= k} for m, r in full.items()}
-    both = every and any(all(rel[m].get(p) == s for m in rel) for p, s in next(iter(rel.values())).items())
+    shared = {p: s for p, s in next(iter(rel.values()), {}).items() if all(rel[m].get(p) == s for m in rel)}
+    # item 109: the second cross-encoder sees risk rise with difficulty, so GO needs a pair free of that, or D4 (harder, lower risk) to differ the same way from D5 (easier, higher risk)
+    both = every and any(p == "D2-D1" or all(clear(r["D4-D5"]) and same(r["D4-D5"]) and np.sign(r["D4-D5"]["delta"]) == s for r in full.values()) for p, s in shared.items())
     flat = every and all(-k < c["lo"] and c["hi"] < k for r in full.values() for c in r["pairs"].values())
     h2 = "INCONCLUSIVE" if not (gate["H2_length_ok"] and gate["rows_ok"]) else "GO" if both else "CONDITIONAL GO" if any(rel.values()) else "NO-GO" if flat and long else "INCONCLUSIVE"
     sup = {m: r["D5-D3"]["hi"] < 0 and same(r["D5-D3"]) for m, r in full.items()}
@@ -87,7 +89,7 @@ if __name__ == "__main__":
     ds = sys.argv[2] if len(sys.argv) > 2 else P4["dataset"]; splits = ("dev", "test") if sys.argv[1] == "final" else ("dev",); M = [m for m in P4["models"] if seeds_of(m, ds, P4["core"])]
     with ProcessPoolExecutor(2) as ex:
         f = {(m, s): ex.submit(analyse, m, ds, s) for m in M for s in splits}; R = {f"{m}/{s}": x.result() for (m, s), x in f.items()}
-    gate = json.loads((OUT / f"balance_{ds}.json").read_text())["gate"]; s = splits[-1]; D = decide({m: {"pairs": R[f"{m}/{s}"]["pairs_corrected"], "D5-D3": R[f"{m}/{s}"]["effects"]["dense"]["ndcg@10"]["D5-D3"]} for m in M}, gate)
+    gate = json.loads((OUT / f"balance_{ds}.json").read_text())["gate"]; s = splits[-1]; D = decide({m: {"pairs": R[f"{m}/{s}"]["pairs_corrected"], **{e: R[f"{m}/{s}"]["effects"]["dense"]["ndcg@10"][e] for e in ("D5-D3", "D4-D5")}} for m in M}, gate)
     if s == "test": R["decision"] = D
     (OUT / f"results_{ds}_{'final' if s == 'test' else 'dev'}.json").write_text(json.dumps(R, indent=1)); print("rule applied to", s, json.dumps(D)); fmt = lambda c: f"{c['delta']:+.4f}[{c['lo']:+.4f},{c['hi']:+.4f}]"
     for k, r in R.items():

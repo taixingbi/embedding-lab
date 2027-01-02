@@ -98,8 +98,22 @@ def second(ds):
     (OUT / f"agreement_{ds}.json").write_text(json.dumps(rec, indent=1)); print(json.dumps(rec))
 
 
+def balanced(pairs, gap, feats, rounds=30, weight=40.):
+    """One (D3, D5) pair per row: close within the row, and with group means of D5 - D3 near zero on every feature. Uses features only, never an outcome."""
+    F = [np.array([feats(b) for _, b in p]) - np.array([feats(a) for a, _ in p]) for p in pairs]; G = [np.array([gap(a, b) for a, b in p]) for p in pairs]; k = [int(g.argmin()) for g in G]; n = len(pairs)
+    sd = np.std([feats(d) for p in pairs for d in p[0]], 0); F = [f / sd for f in F]; tot = np.sum([f[i] for f, i in zip(F, k)], 0)
+    for _ in range(rounds):
+        moved = 0
+        for r in range(n):
+            rest = tot - F[r][k[r]]; cost = G[r] / n + weight * (((rest + F[r]) / n) ** 2).sum(1); j = int(cost.argmin())
+            if j != k[r]: k[r], moved = j, moved + 1
+            tot = rest + F[r][k[r]]
+        if not moved: break
+    return [p[i] for p, i in zip(pairs, k)]
+
+
 def build(ds):
-    J = json.loads((RUNS / "p2" / f"judge_{ds}.json").read_text()); R, seen_rows, out, why = load_pool(ds), 0, [], {}
+    J = json.loads((RUNS / "p2" / f"judge_{ds}.json").read_text()); S = Space(ds); R, seen_rows, out, why = load_pool(ds), 0, [], {}; todo = []
     core = [a for a in ARMS if a in P4["core"]]; mid = {b: sum(v) / 2 for b, v in B.items()}; tol = np.log(1 + P4["length_tolerance"])
     for x in R:
         g = lambda d: J.get(f"{x['qid']}|{d}"); p = g(x["pos"])
@@ -111,7 +125,11 @@ def build(ds):
         if miss: why["+".join(miss)] = why.get("+".join(miss), 0) + 1; continue
         # D3 and D5: the pair closest in difficulty, visible length and BM25 score
         gap = lambda a, b: abs(a[1] - b[1]) / .2 + abs(np.log(a[2] / b[2])) / tol + abs(np.log1p(a[3]) - np.log1p(b[3])) / 3
-        d3, d5 = min(((a, b) for a in cand["D3"] for b in cand["D5"]), key=lambda z: gap(*z)); near = lambda a: min(cand[a], key=lambda d: abs(d[1] - mid[P4["arms"][a][0]]) / .2 + abs(np.log(d[2] / d3[2])) / tol)
+        todo.append((x, cand))
+    q = lambda x, d: [float(S.sim(m, [S.qi[x["qid"]]], [S.di[d[0]]])[0]) for m in S.emb]
+    pairs = [[(a + q(x, a), b + q(x, b)) for a in c["D3"] for b in c["D5"]] for x, c in todo]; chosen = balanced(pairs, gap, lambda d: (d[1], d[4], d[5], np.log(d[2]), np.log1p(d[3])))
+    for (x, cand), (d3, d5) in zip(todo, chosen):
+        near = lambda a: min(cand[a], key=lambda d: abs(d[1] - mid[P4["arms"][a][0]]) / .2 + abs(np.log(d[2] / d3[2])) / tol)
         sel = {"D1": near("D1"), "D2": near("D2"), "D3": d3, "D4": near("D4"), "D5": d5} | ({"D6": near("D6")} if cand["D6"] else {})
         out.append({"row": x["row"], "qid": x["qid"], "pos": x["pos"], **{a: d[0] for a, d in sel.items()}})
     (PROC / triples(ds)).write_text("".join(json.dumps(r) + "\n" for r in out))
