@@ -1,0 +1,696 @@
+{
+ "runs": 30,
+ "problems": [],
+ "detail": {
+  "p4/bge/fiqa/D1_s0": {
+   "sha256": "b1c65601a09ad148fbe19975f54be4e2731c75ec53cf653ac7da56ff0410a3a3",
+   "seconds": 374.3,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D2_s0": {
+   "sha256": "a3b28c7a7f2b608746c896244736ec631c6254b4d4cb399d1d08a4fb9f611d71",
+   "seconds": 361.8,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D3_s0": {
+   "sha256": "c95a7c2ec363f93e11bee05ad79fd9797cb03a9987015a893bce980b167e9726",
+   "seconds": 363.7,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D4_s0": {
+   "sha256": "f5919fa06c38d4513ed348f1939b1a7ad2d66f4a68ce1b9a5ad8410f1fa69c70",
+   "seconds": 363.7,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D5_s0": {
+   "sha256": "76cba57c494d333033b2af7bcab4ad3b28569638685fd7e3fc4482f606cd4de2",
+   "seconds": 365.4,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D1_s1": {
+   "sha256": "d4c04099b3a47918d65beea6bac4fe7dcae6d2e7a9de1203a1685f48d10e7ad7",
+   "seconds": 368.4,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D2_s1": {
+   "sha256": "98199a11ecfdef6984a935fe499887d42c18e54cc2710b5ce2497d0cfee6658f",
+   "seconds": 366.1,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D3_s1": {
+   "sha256": "c2133bdfe9e55ad41c804825d73d3db719aefc5d9a7440f59495f29a1b679ded",
+   "seconds": 365.9,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D4_s1": {
+   "sha256": "41ace29bf0e38ebcdc42daf28f110f07d5b5bc1640097135e44754792841f499",
+   "seconds": 363.9,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D5_s1": {
+   "sha256": "daf9387de34d1841dac4410ba9a76956ad3a15388e513ac82d7ab853e3b2f0f3",
+   "seconds": 365.6,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D1_s2": {
+   "sha256": "b981006679c551cda2b6657c60709cf8f39a21116d977b321ae6463cfcea5a27",
+   "seconds": 366.6,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D2_s2": {
+   "sha256": "f9c7bb1b526294ab0ea4728a61991041d9d2a161b616c03fd128cd9df7c30304",
+   "seconds": 365.6,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D3_s2": {
+   "sha256": "2f04c6341a5ff89e345ff6558a26c14aee663c25b3afef8c251ec66b3dcb949e",
+   "seconds": 366.8,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D4_s2": {
+   "sha256": "564fafb76f08b659149c4b5989ae1d987c2f7961a65c9fe7b6a7d381ac9b41f1",
+   "seconds": 366.5,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/bge/fiqa/D5_s2": {
+   "sha256": "3be82f065d19f00b01e3554a00793fc73e95ea0e259ca99ce250646bd539ea02",
+   "seconds": 366.3,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D1_s0": {
+   "sha256": "f06002df3b77c4ef39d6fe051f75efa45afe530f546dce6dfc7aa7526dc88516",
+   "seconds": 179.9,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D2_s0": {
+   "sha256": "593a64e0e1e36e43e66deee83f55f39c3b3daefb2e02aec65805df117d26cae7",
+   "seconds": 179.4,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D3_s0": {
+   "sha256": "2049f11b946fd1663734d782f971b7eefa1c4f355b60ff1c660db063d6073005",
+   "seconds": 179.2,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D4_s0": {
+   "sha256": "77c1c9a3aa51eebd3c498499bc95c07c6e351c82a6c48326b9840b3ce15e4961",
+   "seconds": 179.4,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D5_s0": {
+   "sha256": "888d5e540e5958265e258a26e733d61f4322aad6e3497f02dc40907d4acb8787",
+   "seconds": 180.4,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D1_s1": {
+   "sha256": "755e0333c18e1e4efef358f586f3f0e9e6cfdcc47fb6c501323a23f19edda911",
+   "seconds": 181.8,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D2_s1": {
+   "sha256": "c2ce61f433219fede74191fb6928c3aca019da6feffcad1bd2ab408658e2e5f6",
+   "seconds": 181.0,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D3_s1": {
+   "sha256": "c4b3e310d47b3808546ed765ebe9f9ed88cdcdec8592b7d185b5b49a18285ca4",
+   "seconds": 180.7,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D4_s1": {
+   "sha256": "a031428cf9324d11ce9f5666ffe92374b944d9b348692d13daf8b81f574e45f5",
+   "seconds": 180.0,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D5_s1": {
+   "sha256": "e4d859f0eebfdfa71407b6d8e338bd0c7ffef4b2435ebb9ef6e22e2a3adbd008",
+   "seconds": 180.5,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D1_s2": {
+   "sha256": "827eb018afaf091e4a648508b5cac6f3ab077682dd8b42d02bdca910f423124e",
+   "seconds": 180.7,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D2_s2": {
+   "sha256": "87a67a0bab8acac08beeeb140cd65347ab152c2e41c6d3abc4ce020559930e15",
+   "seconds": 180.7,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D3_s2": {
+   "sha256": "f6709b1f8a33312d44d8f48717a34785062b2bb0adcae3c6c5be99b2cc461214",
+   "seconds": 180.4,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D4_s2": {
+   "sha256": "f7fd197fd83db3aaa633f3d3c60e93c91cf396297a64d27a21639c440d49aace",
+   "seconds": 179.9,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  },
+  "p4/minilm/fiqa/D5_s2": {
+   "sha256": "c712d9a2b8967ce8c93ef11693838193c4b0ad104bff78222a2b741d15190cab",
+   "seconds": 180.7,
+   "software": {
+    "torch": "2.16.0",
+    "transformers": "5.27.1",
+    "peft": "0.22.0",
+    "python": "3.11.15",
+    "macos": "26.7.3"
+   },
+   "checks": {
+    "weights finite": true,
+    "weights unique": true,
+    "embedding shape": true,
+    "embeddings finite, unit length": true,
+    "moved from frozen": true,
+    "full length": true,
+    "data and settings": true,
+    "on MPS, no fallback": true,
+    "loss finite": true,
+    "dev scored": true
+   }
+  }
+ }
+}
