@@ -55,7 +55,7 @@ AUC is the chance that a labelled positive scores above a negative; 0.5 is guess
 | NFCorpus | 0.68 | **0.28** | **Descriptive only** |
 
 - **The low value against BM25 has two possible causes**: many unlabelled BM25 documents really are relevant, or the reranker rewards shared words. Without human labels we cannot tell them apart.
-- **On NFCorpus the reranker prefers BM25 negatives to the labelled positives.** Its labels come from citation links between articles, which a text-matching model does not see well. No risk estimate is used for training there.
+- **On NFCorpus the reranker prefers BM25 negatives to the labelled positives.** Its labels come from links between web articles and medical papers, which a text-matching model does not see well. No risk estimate is used for training there.
 
 ## What this means for H1
 
